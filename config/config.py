@@ -19,6 +19,11 @@ class LevelStats(TypedDict):
     balls_popped: int
     total_score: int | float
     
+class PlayerFaces(TypedDict):
+    x: int | float
+    y: int | float
+    width: int | float
+    height: int | float
 @dataclass
 class PATHS:
     PATH_MODE: str='unknown'
@@ -96,7 +101,7 @@ class Preloading:
     IS_LOAD_DATA_FOR_GAME: bool=False
     IS_LOAD_NUMPY_ENGINE: bool=False
     IS_LOAD_SEED: bool=False
-    IS_LOAD_CONSTANTS: bool=True
+    IS_LOAD_CONSTANTS: bool=False
     
 @dataclass(frozen=True)  
 class ApplicationParams:
@@ -107,6 +112,7 @@ class ApplicationParams:
     
 @dataclass
 class GameParams:
+    IS_MULTIPLAYER: bool=False
     total_score: int=0
     score: int=0
     level: int=0
@@ -126,3 +132,5 @@ class GameParams:
     popped_colors: (list[PopColor] | None)=None
     data_graphic_pop: (list[DataGraphicPop] | None)=None
     combo_counter_item: int=0
+    multiplayer_faces: (None | list[PlayerFaces])=None
+    balls_popped: (int | None)=None

@@ -1,11 +1,14 @@
-import numpy as np
+import librosa
 
-# Запуск 1
-rng1 = np.random.default_rng(seed=123)
-color1 = tuple(rng1.choice([(255,0,0), (0,255,0)], p=[0.7, 0.3]).tolist())
-print("Run 1:", color1)
+# Загрузка аудио
+y, sr = librosa.load("sounds/Кошак обрыган - Манго (4beat.ru).mp3", sr=None)
 
-# Запуск 2
-rng2 = np.random.default_rng(seed=123)
-color2 = tuple(rng2.choice([(255,0,0), (0,255,0)], p=[0.7, 0.3]).tolist())
-print("Run 2:", color2)
+# Обнаружение битов
+tempo, beats = librosa.beat.beat_track(y=y, sr=sr, units='frames')
+
+# Преобразование фреймов в секунды
+beat_times = librosa.frames_to_time(beats, sr=sr)
+
+tempo_scalar = tempo.item()  # или tempo[0]
+print(f"Темп: {tempo_scalar:.2f} BPM")
+print("Метки битов (сек):", beat_times)  # первые 10 битов
