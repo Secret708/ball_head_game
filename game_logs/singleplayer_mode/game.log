@@ -1,0 +1,44 @@
+2025-12-19 23:06:57,105 - INFO - GAME_LOG - The logger has been created
+2025-12-19 23:06:57,106 - INFO - GAME_LOG - We start the game and initialize the necessary constants
+2025-12-19 23:06:57,107 - INFO - GAME_LOG - We get the monitors and compare the size
+2025-12-19 23:06:57,108 - INFO - GAME_LOG - SEED: 123
+2025-12-19 23:07:02,092 - INFO - GAME_LOG - Numpy engine has been created with SEED: 123
+2025-12-19 23:07:02,092 - INFO - GAME_LOG - Initial WEIGHTS normalized. Sum = 1.000000000000
+2025-12-19 23:07:07,573 - INFO - GAME_LOG - GAME_MODE: singleplayer, IS_MULTIPLAYER: False
+2025-12-19 23:07:07,573 - INFO - GAME_LOG - The game has been initialized
+2025-12-19 23:07:08,528 - INFO - GAME_LOG - Generating the position of the new ball
+2025-12-19 23:07:14,109 - INFO - GAME_LOG - Initializing pygame for audio playback
+2025-12-19 23:07:14,567 - INFO - GAME_LOG - Playing the sound of a burst balloon
+2025-12-19 23:07:14,569 - INFO - GAME_LOG - Popping the balloon. Score: +2
+2025-12-19 23:07:14,570 - INFO - GAME_LOG - I am entering data for plotting
+2025-12-19 23:07:14,608 - INFO - GAME_LOG - Generating the position of the new ball
+2025-12-19 23:07:16,310 - INFO - GAME_LOG - Playing the sound of a burst balloon
+2025-12-19 23:07:16,311 - INFO - GAME_LOG - Popping the balloon. Score: +1
+2025-12-19 23:07:16,311 - INFO - GAME_LOG - I am entering data for plotting
+2025-12-19 23:07:16,339 - INFO - GAME_LOG - Generating the position of the new ball
+2025-12-19 23:07:16,513 - INFO - GAME_LOG - Playing the sound of a burst balloon
+2025-12-19 23:07:16,514 - INFO - GAME_LOG - Popping the balloon. Score: +1
+2025-12-19 23:07:16,515 - INFO - GAME_LOG - I am entering data for plotting
+2025-12-19 23:07:17,357 - INFO - GAME_LOG - Generating the position of the new ball
+2025-12-19 23:07:18,821 - INFO - GAME_LOG - Playing the sound of a burst balloon
+2025-12-19 23:07:18,822 - INFO - GAME_LOG - Popping the balloon. Score: +1
+2025-12-19 23:07:18,822 - INFO - GAME_LOG - I am entering data for plotting
+2025-12-19 23:07:18,855 - INFO - GAME_LOG - Generating the position of the new ball
+2025-12-19 23:07:20,284 - INFO - GAME_LOG - Playing the sound of a burst balloon
+2025-12-19 23:07:20,285 - INFO - GAME_LOG - Popping the balloon. Score: +1
+2025-12-19 23:07:20,285 - INFO - GAME_LOG - I am entering data for plotting
+2025-12-19 23:07:20,308 - INFO - GAME_LOG - Generating the position of the new ball
+2025-12-19 23:07:35,578 - INFO - GAME_LOG - The Numpy engine has been saved in file: game_logs\singleplayer_mode\engine_state.pkl
+2025-12-19 23:07:35,584 - INFO - GAME_LOG - SEED has been saved as 123 in file: game_logs\singleplayer_mode\seed.txt
+2025-12-19 23:07:35,590 - INFO - GAME_LOG - The game statistics are recorded in a file
+2025-12-19 23:07:35,597 - INFO - GAME_LOG - The level statistics were written to a file: game_logs\singleplayer_mode\level_stats.json
+2025-12-19 23:07:35,601 - INFO - GAME_LOG - Constants are saved to a file: game_logs\singleplayer_mode\game_constants.json
+2025-12-19 23:07:35,604 - INFO - GAME_LOG - No new record in singleplayer mode has been set. Record_total_score: 13000 > Total_score: 6.600000000000001
+2025-12-19 23:07:35,869 - INFO - GAME_LOG - The progress chart for total_score has been saved: graphics\singleplayer_mode\score_vs_time.png
+2025-12-19 23:07:35,978 - INFO - GAME_LOG - The level progress graph has been saved: graphics\singleplayer_mode\level_vs_time.png
+2025-12-19 23:07:36,092 - INFO - GAME_LOG - I create a graph with statistics of the number of balls caught by color: graphics\singleplayer_mode\columnar_balls_graphic.png
+2025-12-19 23:07:36,217 - INFO - GAME_LOG - I create a graph with statistics showing how many points each type of ball scored: graphics\singleplayer_mode\points_by_color.png
+2025-12-19 23:07:36,318 - INFO - GAME_LOG - The interval schedule is saved: graphics\singleplayer_mode\pop_intervals.png
+2025-12-19 23:07:36,573 - INFO - GAME_LOG - Heatmap saved: graphics\singleplayer_mode\pop_heatmap.png
+2025-12-19 23:07:36,573 - WARNING - GAME_LOG - I close the camera and end the game.
+2025-12-19 23:07:36,574 - ERROR - GAME_LOG - Error during cleanup: 'NoneType' object has no attribute 'release'
