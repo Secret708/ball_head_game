@@ -1,3 +1,5 @@
+from utils.utils import CreateGameLogger
+
 from dataclasses import dataclass, field
 from typing import List, Tuple, TypedDict, Dict
 
@@ -37,7 +39,6 @@ class PATHS:
     PATH_TO_APP_LOG: str='app.log'
     PATH_TO_GAME_LOG: str='game.log'
     PATH_TO_FOLDER_FOR_STORING_GRAPHICS: str='graphics'
-    PATH_TO_FOLDER_FOR_STORING_SOUNDS: str='sounds'
     PATHS_FOR_STORING_GAME_MODES_STATS: List[str]=field(default_factory=lambda:['multiplayer_mode', 'singleplayer_mode', 'time_mode'])
     PATH_TO_SAVE_GAME_STATS: str='stats_game.json'
     PATH_TO_SAVE_RECORD_STATS: str='record_stats.json'
@@ -56,6 +57,45 @@ class PATHS:
     PATH_TO_SAVE_NUMPY_SEED: str='seed.txt'
     PATH_TO_SAVE_COMBO_HISTORY: str='combo_history.png'
     
+    def _get_all_paths(self) -> list:
+        file_paths = [
+            self.PATH_MODE,
+            self.PATH_TO_OUTPUT_VIDEO,
+            self.PATH_TO_AUDIO_BALLON_FILE,
+            self.PATH_TO_AUDIO_LEVEL_UP_FILE,
+            self.PATH_TO_AUDIO_BOOM_BOMB_FILE,
+            self.PATH_TO_FOLDER_FOR_STORING_JSON,
+            self.PATH_TO_FOLDER_FOR_STORING_APP_LOG,
+            self.PATH_TO_FOLDER_FOR_STORING_SOUNDS,
+            self.PATH_TO_APP_LOG,
+            self.PATH_TO_GAME_LOG,
+            self.PATH_TO_FOLDER_FOR_STORING_GRAPHICS,
+            self.PATHS_FOR_STORING_GAME_MODES_STATS[0],
+            self.PATHS_FOR_STORING_GAME_MODES_STATS[1],
+            self.PATHS_FOR_STORING_GAME_MODES_STATS[2],
+            self.PATH_TO_SAVE_GAME_STATS,
+            self.PATH_TO_SAVE_RECORD_STATS,
+            self.PATH_TO_SAVE_GAME_CONSTANTS,
+            self.PATH_TO_SAVE_POP_GRAPHIC,
+            self.PATH_TO_SAVE_LEVEL_GRAPHIC,
+            self.PATH_TO_SAVE_COLUMNAR_BALLS_GRAPHIC,
+            self.PATH_TO_SAVE_SPECIAL_COLUMNAR_BALLS_GRAPHIC,
+            self.PATH_TO_SAVE_COLUNMAR_COLOR_SCORES_GRAPHIC,
+            self.PATH_TO_SAVE_POP_INTERVALS,
+            self.PATH_TO_SAVE_LEVEL_STATS,
+            self.PATH_TO_SAVE_HEATMAP,
+            self.PATH_TO_SAVE_RECORD_TIME_MODE,
+            self.PATH_TO_SAVE_RECORD_MULTIPLAYER_MODE,
+            self.PATH_TO_SAVE_NUMPY_ENGINE,
+            self.PATH_TO_SAVE_NUMPY_SEED,
+            self.PATH_TO_SAVE_COMBO_HISTORY
+        ] 
+        return file_paths
+    
+    def _get_file_extencion(self) -> list:
+        extension_files = ['', '.mp4', '.mp3', '.mp3', '.mp3', '', '', '', '.log', '.log', '', '', '', '', '.json', '.json', '.json', '.png', '.png', '.png', '.png', '.png', '.png', '.json', '.png', '.json', '.json', '.pkl', '.txt', '.png']
+        return extension_files
+            
 @dataclass
 class CustomisationGame:
     LOGGER_NAME: str='GAME_LOG'
@@ -77,8 +117,9 @@ class CustomisationGame:
     COLORS_TO_SCORE: List[int]=field(default_factory=[1, 2, 1, 3, 5, 10, 'dead', '2X', '3X'])
     
 @dataclass
-class SystemGameCustomization:
+class SystemGameCustomisation:
     GAME_MODE: str='singleplayer'
+    MAX_TEST: int=5
     CAMERA_INDEX: int=0
     FRAME_WIDTH: int=1280
     FRAME_HEIGHT: int=720
@@ -89,7 +130,7 @@ class SystemGameCustomization:
     GENERATION_ATTEMPS: int=100
     POINTS_PER_LEVEL: int=30
     LEVEL_UP_INCREMENT: int=10
-    WEIGHTS_INCREMENT: float=1.0
+    WEIGHTS_INCREMENT: float=0.1
     MULTIPLIER_TIME_FOR_END: int=10
     TIME_FOR_END_GAME: int=60
     MAX_FACES_IN_MULTIPLAYER: int=3

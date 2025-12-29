@@ -1,8 +1,13 @@
-from constant_manager.constant_gui import App
-from utils.paths_utils import PathsCreator
+from managers.valudate_manager import GameParamsValidator
+from utils.utils import CreateGameLogger
 
-creator = PathsCreator()
-creator.create_init_paths()
-
-app = App()
-app.run_app()
+class BallHeadGame():
+    def __init__(self):
+        self.logger = CreateGameLogger()
+        self.logger.get_logger()
+        self.all_params_validator = GameParamsValidator()
+        
+        self.all_params_validator.validation()
+        
+    def run_game_cycle(self):
+        pass

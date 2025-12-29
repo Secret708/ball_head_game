@@ -77,6 +77,9 @@ class EngineUtils():
         return None
     
 class SeedUtils():
+    """
+        A class for working with SEED for the NumPy engine
+    """
     def __init__(self):
         self.logger = CreateGameLogger()
         self.system_game_customization = SystemGameCustomization()
