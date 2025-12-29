@@ -140,7 +140,7 @@
     "BALL_RADIUS": {
         "type": "int",
         "default": 100,
-        "in_your_game": 100,
+        "in_your_game": 85,
         "description": "Responsible for the size of the ball"
     },
     "GENERATION_ATTEMPS": {
@@ -200,7 +200,7 @@
     "POINTS_PER_LEVEL": {
         "type": "int",
         "default": 30,
-        "in_your_game": 30,
+        "in_your_game": 70,
         "description": "The number of points to reach a new level"
     },
     "LEVEL_UP_INCREMENT": {
@@ -232,15 +232,15 @@
             1
         ],
         "in_your_game": [
-            0.21644783552164476,
-            0.12986870131298686,
-            0.21644783552164476,
-            0.06493935060649393,
-            0.21644783552164476,
-            0.004329956700432995,
-            0.06493935060649393,
-            0.043289567104328956,
-            0.043289567104328956
+            0.22751805093090752,
+            0.12289396756055225,
+            0.22751805093090752,
+            0.044431947079642424,
+            0.22751805093090752,
+            0.0010639021170849973,
+            0.11251626206960393,
+            0.018269884190196914,
+            0.018269884190196914
         ],
         "description": "It is used to set the odds of a certain color ball falling out."
     },
@@ -253,7 +253,7 @@
     "IS_RECORD_VIDEO": {
         "type": "bool",
         "default": "False",
-        "in_your_game": false,
+        "in_your_game": true,
         "description": "Whether to record gameplay video"
     }
 }

@@ -22,7 +22,7 @@ class MediapipeManager():
         )
         self.players_faces = []
         
-    def detect_face(self, frame: np.ndarray) -> None | tuple[int, int, int, int]:
+    def detect_face(self, frame: np.ndarray) -> None:
         try:
             rgb = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
             results = self.face_detection.progress(rgb)
@@ -47,6 +47,7 @@ class MediapipeManager():
                     y = y + margin_y
                     width = width - 2 * margin_x
                     height = height - 2 * margin_y
+                    self.params_parser.bbox = (x, y, width, height)
                     if self.IS_MULTIPLAYER:
                         self.players_faces.append({
                             'x': x,
@@ -55,7 +56,7 @@ class MediapipeManager():
                             'height': height
                         })
                     else:
-                        return x, y, width, height
+                        return None
         except Exception as e:
             self.logger.error(f'An unexpected error has occurred: {e}')
             return None

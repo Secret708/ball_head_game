@@ -1581,7 +1581,7 @@ class BallHeadGame():
             self.cleanup_programm()
                 
 if __name__ == '__main__':
-    face = BallHeadGame()
+    face = BallHeadGame(IS_RECORD_VIDEO=True)
     face.run()
     
     # сделать фантомный шарик 

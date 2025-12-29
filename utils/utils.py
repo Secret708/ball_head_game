@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 
 from config.config import PATHS, CustomisationGame, SystemGameCustomization
-from managers.path_manager import PathsModer
+from utils.paths_utils import PathsModer
 
 class CreateGameLogger():
     def __init__(self):

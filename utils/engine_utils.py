@@ -18,18 +18,14 @@ class EngineUtils():
         
         self.GAME_DATA_DIR = Path(self.paths_parser.PATH_TO_FOLDER_FOR_STORING_JSON)
         self.PATH_MODE = self.paths_parser.PATH_MODE
-        self.PATH_TO_SAVE_NUMPY_SEED = self.paths_parser.PATH_TO_SAVE_NUMPY_SEED
         self.PATH_TO_SAVE_ENGINE = self.paths_parser.PATH_TO_SAVE_NUMPY_ENGINE
         
-        self.path_to_save_seed= Path(self.GAME_DATA_DIR / self.PATH_MODE / self.PATH_TO_SAVE_NUMPY_SEED)
         self.path_to_save_engine = Path(self.GAME_DATA_DIR / self.PATH_MODE / self.PATH_TO_SAVE_ENGINE)
         
         self.SEED = self.system_game_customization.SEED
-        self.IS_LOAD_NUMPY_ENGINE = self.preloading_parser.IS_LOAD_NUMPY_ENGINE
-        self.IS_LOAD_SEED = self.preloading_parser.IS_LOAD_SEED
         if self.SEED == 42:
             self.SEED = None
-        self.load_seed()        
+        self.IS_LOAD_NUMPY_ENGINE = self.preloading_parser.IS_LOAD_NUMPY_ENGINE        
         self.engine = None
         
     def create_engine(self) -> None:
@@ -79,6 +75,25 @@ class EngineUtils():
             
         self.logger.record_log(message=f'The Numpy engine has been saved in file: {self.path_to_save_engine}', log_type='info')
         return None
+    
+class SeedUtils():
+    def __init__(self):
+        self.logger = CreateGameLogger()
+        self.system_game_customization = SystemGameCustomization()
+        self.preloading_parser = Preloading()
+        self.paths_parser = PATHS()
+        
+        self.GAME_DATA_DIR = Path(self.paths_parser.PATH_TO_FOLDER_FOR_STORING_JSON)
+        self.PATH_MODE = self.paths_parser.PATH_MODE
+        self.PATH_TO_SAVE_NUMPY_SEED = self.paths_parser.PATH_TO_SAVE_NUMPY_SEED
+        
+        self.path_to_save_seed= Path(self.GAME_DATA_DIR / self.PATH_MODE / self.PATH_TO_SAVE_NUMPY_SEED)
+        
+        self.IS_LOAD_SEED = self.preloading_parser.IS_LOAD_SEED
+        self.SEED = self.system_game_customization.SEED
+        if self.SEED == 42:
+            self.SEED = None
+        self.load_seed()
     
     def save_seed(self) -> None:
         """Saves the used SEED to a file

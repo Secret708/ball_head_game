@@ -134,3 +134,6 @@ class GameParams:
     combo_counter_item: int=0
     multiplayer_faces: (None | list[PlayerFaces])=None
     balls_popped: (int | None)=None
+    bbox: (None | tuple[int | float, int | float, int | float, int | float])=None
+    DEAD: bool=False
+    point_multiplier_time: (int | float)=0

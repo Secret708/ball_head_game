@@ -1,1 +1,22 @@
-{}
+{
+    "Level_1": {
+        "time": 52.73400807380676,
+        "balls_popped": 16,
+        "total_score": 32.6
+    },
+    "Level_2": {
+        "time": 66.3510160446167,
+        "balls_popped": 30,
+        "total_score": 71.3
+    },
+    "Level_3": {
+        "time": 76.04421734809875,
+        "balls_popped": 36,
+        "total_score": 126.39999999999999
+    },
+    "Level_4": {
+        "time": 85.66227912902832,
+        "balls_popped": 42,
+        "total_score": 192.70000000000002
+    }
+}
