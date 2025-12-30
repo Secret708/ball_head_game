@@ -5,6 +5,8 @@ from config.config import PATHS, CustomisationGame, SystemGameCustomization
 from utils.paths_utils import PathsModer
 
 class CreateGameLogger():
+    """_summary_
+    """
     def __init__(self):
         self.system_customization_parser = SystemGameCustomization()
         self.GAME_MODE = self.system_customization_parser.GAME_MODE
@@ -19,6 +21,11 @@ class CreateGameLogger():
         self.game_logger = self.get_logger()
         
     def get_logger(self) -> any:
+        """_summary_
+
+        Returns:
+            any: _description_
+        """
         logging.basicConfig(
             level=logging.DEBUG,
             format='%(asctime)s - %(levelname)s - %(name)s - %(message)s',
@@ -32,6 +39,15 @@ class CreateGameLogger():
         return logger
     
     def record_log(self, message: str, log_type: str) -> None:
+        """_summary_
+
+        Args:
+            message (str): _description_
+            log_type (str): _description_
+
+        Returns:
+            _type_: _description_
+        """
         if log_type == 'error':
             self.game_logger.error(message)
         elif log_type == 'info':
@@ -44,6 +60,8 @@ class CreateGameLogger():
         return None
     
 class CreateAppLogger():
+    """_summary_
+    """
     def __init__(self):
         self.path_parser = PATHS()
         self.APPLOGGERNAME = self.path_parser.PATH_TO_FOLDER_FOR_STORING_APP_LOG
@@ -52,6 +70,11 @@ class CreateAppLogger():
         self.app_logger = self.create_app_logger()
     
     def create_app_logger(self) -> any:
+        """_summary_
+
+        Returns:
+            any: _description_
+        """
         logging.basicConfig(
             level=logging.DEBUG,
             format='%(asctime)s - %(levelname)s - %(name)s - %(message)s',
@@ -64,7 +87,16 @@ class CreateAppLogger():
         logger.info('The app logger has been created')
         return logger
     
-    def record_log(self, message: str, log_type: str):
+    def record_log(self, message: str, log_type: str) -> None:
+        """_summary_
+
+        Args:
+            message (str): _description_
+            log_type (str): _description_
+
+        Returns:
+            _type_: _description_
+        """
         if log_type == 'error':
             self.app_logger.error(message)
         elif log_type == 'info':
