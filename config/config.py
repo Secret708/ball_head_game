@@ -169,7 +169,7 @@ class PATHS:
         return extension_files
             
 @dataclass
-class CustomisationGame:
+class CustomizationGame:
     """Dataclass with game customization parameters
     
     Attributes:
@@ -210,7 +210,7 @@ class CustomisationGame:
     COLORS_TO_SCORE: List[int | str]=field(default_factory=lambda: [1, 2, 1, 3, 5, 10, 'dead', '2X', '3X'])
     
 @dataclass
-class SystemGameCustomisation:
+class SystemGameCustomization:
     """Dataclass with game system parameters
     
     Attributes:
@@ -328,7 +328,7 @@ class GameParams:
     writer: any=None
     cap: any=None
     fps: (float | int)=0
-    pygame_is_not_init: bool=False
+    pygame_is_not_init: bool=True
     level_stats: (List[Dict[LevelStats]] | None)=None
     popped_colors: (list[PopColor] | None)=None
     data_graphic_pop: (list[DataGraphicPop] | None)=None

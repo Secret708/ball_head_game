@@ -1,4 +1,4 @@
-from config.config import GameParams, SystemGameCustomization, CustomisationGame
+from config.config import GameParams, SystemGameCustomization, CustomizationGame
 from utils.utils import CreateGameLogger
 from utils.engine_utils import EngineUtils
 from managers.graphics_manager import GraphicsCreator
@@ -82,7 +82,7 @@ class MathGameUtils():
     def __init__(self):
         self.params_parser = GameParams()
         self.system_parser = SystemGameCustomization()
-        self.customization_parser = CustomisationGame()
+        self.customization_parser = CustomizationGame()
         
         self.start_time = self.params_parser.start_time
         self.popped_colors = self.params_parser.popped_colors

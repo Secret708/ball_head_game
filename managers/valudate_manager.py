@@ -1,6 +1,6 @@
 from utils.utils import CreateGameLogger
 from config.config import (
-    PATHS, CustomisationGame, SystemGameCustomisation
+    PATHS, CustomizationGame, SystemGameCustomization
 )
 from utils.game_utils import GameInitializationUtils
 
@@ -13,8 +13,8 @@ class GameParamsValidator():
     def __init__(self):
         self.logger = CreateGameLogger()
         self.paths_parser = PATHS()
-        self.customisation_parser = CustomisationGame()
-        self.system_parser = SystemGameCustomisation()
+        self.customisation_parser = CustomizationGame()
+        self.system_parser = SystemGameCustomization()
         self.game_init_utils = GameInitializationUtils()
     
     def _validate_paths(self) -> bool:

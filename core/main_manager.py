@@ -1,4 +1,4 @@
-from config.config import GameParams, SystemGameCustomization, CustomisationGame
+from config.config import GameParams, SystemGameCustomization, CustomizationGame
 from utils.utils import CreateGameLogger
 from utils.game_utils import MathGameUtils
 from managers.music_manager import MusicManager
@@ -18,7 +18,7 @@ class GameUpdater():
     def __init__(self):
         self.params_parser = GameParams()
         self.system_params = SystemGameCustomization()
-        self.customization_parser = CustomisationGame()
+        self.customization_parser = CustomizationGame()
         self.math_utils = MathGameUtils()
         self.music_manager = MusicManager()
         self.logger = CreateGameLogger()
@@ -175,7 +175,7 @@ class GameUpdater():
         
 class GameBallMaker():
     def __init__(self):
-        self.engine = 
+        self.engine = None
     
     def get_ball(self):
         current_time = time.time()

@@ -1,7 +1,7 @@
 import logging
 from pathlib import Path
 
-from config.config import PATHS, CustomisationGame, SystemGameCustomization
+from config.config import PATHS, CustomizationGame, SystemGameCustomization
 from utils.paths_utils import PathsModer
 
 class CreateGameLogger():
@@ -13,7 +13,7 @@ class CreateGameLogger():
         self.paths_moder = PathsModer()
         self.paths_moder.get_path_mode(mode=self.GAME_MODE)
         self.path_parser = PATHS()
-        self.customization_parser = CustomisationGame()
+        self.customization_parser = CustomizationGame()
         self.LOGGER_NAME = self.customization_parser.LOGGER_NAME
         self.PATH_TO_SAVE_LOG = self.path_parser.PATH_TO_GAME_LOG
         self.PATH_FOR_STORING_JSON = Path(self.path_parser.PATH_TO_FOLDER_FOR_STORING_JSON)
