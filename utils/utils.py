@@ -107,13 +107,3 @@ class CreateAppLogger():
             self.app_logger.critical(message)
             
         return None
-    
-class UpdateGame():
-    def __init__(self):
-        pass
-    
-    def get_time(self):
-        pass
-    
-    def update_game(self):
-        pass

@@ -158,14 +158,6 @@ class JsonCreator():
         except (OSError, json.JSONDecodeError, ValueError, KeyError) as e:
             self.logger.record_log(message=f"Failed to load JSON: {e}", log_type='error')
             return None
-        
-    def create_json_with_game_constants(self) -> None:
-        """Save the values of all constants used in the game
-        
-        Returns:
-            None: Records and saves all the constants used in the game to a file
-        """
-        pass
     
 class JsonUpdater():
     """
@@ -248,5 +240,3 @@ class JsonUpdater():
             self._write_record(path_to_file=self.path_to_record_in_time_mode, mode='time')
         
         return None
-
-# в конце всего сделать функцию, сохраняющую константы в файл

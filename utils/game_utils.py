@@ -79,6 +79,8 @@ class MainGameUtils():
         return None
     
 class MathGameUtils():
+    """_summary_
+    """
     def __init__(self):
         self.params_parser = GameParams()
         self.system_parser = SystemGameCustomization()
@@ -96,16 +98,39 @@ class MathGameUtils():
         self.COMBO_MAX_TIMESTAMP = self.customization_parser.COMBO_MAX_TIMESTAMP
         
     def get_time(self) -> None:
+        """_summary_
+
+        Returns:
+            _type_: _description_
+        """
         self.params_parser.game_time = time.time() - self.start_time
         return None
     
     def get_new_weight(self, weight_element: float) -> float:
+        """_summary_
+
+        Args:
+            weight_element (float): _description_
+
+        Returns:
+            float: _description_
+        """
         return max(0.01, weight_element - self.WEIGHTS_INCREMENT)
     
     def new_ball_radius(self) -> int:
+        """_summary_
+
+        Returns:
+            int: _description_
+        """
         return int(max(self.MIN_BALL_RADIUS, self.BALL_RADIUS - self.BALL_RADIUS_INCREMENT))
     
     def get_combo(self) -> None:
+        """_summary_
+
+        Returns:
+            _type_: _description_
+        """
         if self.combo_counter_item >= 1:
             past_timestamp = self.popped_colors[self.combo_counter_item - 1]['timestamp']
             actual_timestamp = self.popped_colors[-1]['timestamp']

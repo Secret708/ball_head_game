@@ -204,7 +204,7 @@ class CustomizationGame:
     BOOSTER_POSITION: Tuple[int, int]=(10, 150)
     COMBO_TEXT_POSITION: Tuple[int, int]=(10, 190)
     HITBOX_PERCENTAGES: float=0.2
-    WEIGHTS: List[float]=field(default_factory=lambda: [0.5, 0.3, 0.5, 0.15, 0.05, 0.01, 0.15, 0.10, 0.10])
+    WEIGHTS: List[float]=field(default_factory=lambda: [0.21645, 0.12987, 0.21645, 0.06494, 0.21645, 0.00433, 0.06494, 0.04329, 0.04329])
     COMBO_MAX_TIMESTAMP: float=1.0
     VOLUME: float=0.3
     COLORS_TO_SCORE: List[int | str]=field(default_factory=lambda: [1, 2, 1, 3, 5, 10, 'dead', '2X', '3X'])
