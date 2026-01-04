@@ -6,6 +6,9 @@ import pickle as pkl
 import numpy as np
 
 class EngineUtils():
+    """
+        A class for working with the NumPy engine (saving state, loading state, creating an engine)
+    """
     def __init__(self):
         """
             Initializes the necessary variables and creates file paths required for correct operation 
@@ -81,6 +84,9 @@ class SeedUtils():
         A class for working with SEED for the NumPy engine
     """
     def __init__(self):
+        """
+            Initializes required variables, constants, and class objects
+        """
         self.logger = CreateGameLogger()
         self.system_game_customization = SystemGameCustomization()
         self.preloading_parser = Preloading()

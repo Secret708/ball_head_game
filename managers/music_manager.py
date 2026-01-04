@@ -8,6 +8,9 @@ class MusicManager():
         A class for working with pygame.mixer (music) in a game
     """
     def __init__(self):
+        """
+            Initializes the necessary class objects, variables and constants
+        """
         self.logger = CreateGameLogger()
         self.paths_parser = PATHS()
         self.params_parser = GameParams()

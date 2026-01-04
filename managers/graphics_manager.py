@@ -9,6 +9,9 @@ import logging
 logging.getLogger('matplotlib').setLevel(logging.WARNING)
 
 class GraphicsCreator():
+    """
+        A class for creating graphs using a wide variety of data
+    """
     def __init__(self):
         """
         Initializes the GraphicsCreator by setting up paths, configurations, and constants

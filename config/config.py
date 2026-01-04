@@ -288,6 +288,7 @@ class GameParams:
     
     Attributes:
         IS_MULTIPLAYER (bool): a flag that determines whether the user is playing in multiplayer mode
+        multipliers_is_run (bool): 
         total_score (int): total points
         score (int): points to move to a new layer level
         level (int): difficulty level
@@ -303,17 +304,22 @@ class GameParams:
         cap (any): camera
         fps (float | int): fps in game and camera
         pygame_is_not_init (bool): pygame initialization flag
-        level_stats (List[Dict[LevelStats]] | None): list with statistics by level
-        popped_colors (list[PopColor] | None): list with statistics of popped balloons
-        data_graphic_pop (list[DataGraphicPop] | None): list with statistics of burst balloons for graphs
+        level_stats (List[Dict[LevelStats]]): list with statistics by level
+        popped_colors (list[PopColor]): list with statistics of popped balloons
+        data_graphic_pop (list[DataGraphicPop]): list with statistics of burst balloons for graphs
         combo_counter_item (int): index of the last recorded popped ball in the list
-        multiplayer_faces (None | list[PlayerFaces]): list with rectangle coordinates of players' faces
+        multiplayer_faces (list[PlayerFaces]): list with rectangle coordinates of players' faces
         balls_popped (int | None): number of popped balloons
         bbox (None | tuple[int | float, int | float, int | float, int | float]): rectangle coordinates of a specific person
         DEAD (bool): a flag indicating whether the user died from the bomb ball
         point_multiplier_time (int | float): multiplier startup time
+        COLOR_TO_NAME_COLOR (dict[tuple[int, int, int], str]): 
+        BALL_COLORS (list[tuple[int, int, int]]):
+        ball_color (tuple | None):
+        COLOR_TO_SCORE (dict[tuple[int, int, int], int | str]):
     """
     IS_MULTIPLAYER: bool=False
+    multipliers_is_run: bool=False
     total_score: int=0
     score: int=0
     level: int=0
@@ -329,12 +335,30 @@ class GameParams:
     cap: any=None
     fps: (float | int)=0
     pygame_is_not_init: bool=True
-    level_stats: (List[Dict[LevelStats]] | None)=None
-    popped_colors: (list[PopColor] | None)=None
-    data_graphic_pop: (list[DataGraphicPop] | None)=None
+    level_stats: List[Dict[LevelStats]]=field(default_factory=lambda: [])
+    popped_colors: list[PopColor]=field(default_factory=lambda: [])
+    data_graphic_pop: list[DataGraphicPop]=field(default_factory=lambda: [])
     combo_counter_item: int=0
-    multiplayer_faces: (None | list[PlayerFaces])=None
-    balls_popped: (int | None)=None
+    multiplayer_faces: list[PlayerFaces]=field(default_factory=lambda: [])
+    balls_popped: int=0 
     bbox: (None | tuple[int | float, int | float, int | float, int | float])=None
     DEAD: bool=False
     point_multiplier_time: (int | float)=0
+    COLOR_TO_NAME_COLOR: dict[tuple[int, int, int], str]={(255, 0, 0): 'blue', (0, 255, 0): 'green', (0, 0, 255): 'red', (0, 255, 255): 'yellow', (255, 255, 255): 'white', (255, 0, 255): 'purple', (0, 0, 0): 'black', (203, 192, 255): 'pink', (255, 255, 0): 'cyan'}
+    BALL_COLORS: list[tuple[int, int, int]]=field(default_factory=lambda: [(255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 255, 255), (255, 255, 255), (255, 0, 255), (0, 0, 0), (203, 192, 255), (255, 255, 0)])
+    ball_color: (tuple | None)=None
+    COLOR_TO_SCORE: dict[tuple[int, int, int], int | str] = field(init=False)
+    
+    def __post_init__(self):
+        cust_game = CustomizationGame()
+        self.COLOR_TO_SCORE = {
+            (255, 0, 0): cust_game.COLORS_TO_SCORE[0], 
+            (0, 255, 0): cust_game.COLORS_TO_SCORE[1], 
+            (0, 0, 255): cust_game.COLORS_TO_SCORE[2], 
+            (0, 255, 255): cust_game.COLORS_TO_SCORE[3], 
+            (255, 255, 255): cust_game.COLORS_TO_SCORE[4], 
+            (255, 0, 255): cust_game.COLORS_TO_SCORE[5], 
+            (0, 0, 0): cust_game.COLORS_TO_SCORE[6], 
+            (203, 192, 255): cust_game.COLORS_TO_SCORE[7], 
+            (255, 255, 0): cust_game.COLORS_TO_SCORE[8]
+        }

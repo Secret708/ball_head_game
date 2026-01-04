@@ -11,9 +11,12 @@ import time
 
 class MainGameUtils():
     """
-        Initialize variables and constants used by the class to create statistics
+        Class with the main gaming utilities
     """
     def __init__(self):
+        """
+            Initialize variables and constants used by the class to create statistics
+        """
         self.params_parser = GameParams()
         self.engine_utils = EngineUtils()
         self.logger = CreateGameLogger()
@@ -79,9 +82,13 @@ class MainGameUtils():
         return None
     
 class MathGameUtils():
-    """_summary_
+    """
+        A class with mathematical methods for working with game logic 
     """
     def __init__(self):
+        """
+            Initializes required variables, constants, and class objects
+        """
         self.params_parser = GameParams()
         self.system_parser = SystemGameCustomization()
         self.customization_parser = CustomizationGame()
@@ -98,38 +105,38 @@ class MathGameUtils():
         self.COMBO_MAX_TIMESTAMP = self.customization_parser.COMBO_MAX_TIMESTAMP
         
     def get_time(self) -> None:
-        """_summary_
+        """Receives new time
 
         Returns:
-            _type_: _description_
+            None: overwrites game time with a new value
         """
         self.params_parser.game_time = time.time() - self.start_time
         return None
     
     def get_new_weight(self, weight_element: float) -> float:
-        """_summary_
+        """Gets the new weight of an element in the WEIGHTS list
 
         Args:
-            weight_element (float): _description_
+            weight_element (float): weight of an element in a list
 
         Returns:
-            float: _description_
+            float: new weight of the element
         """
         return max(0.01, weight_element - self.WEIGHTS_INCREMENT)
     
     def new_ball_radius(self) -> int:
-        """_summary_
+        """Gets a new radius for the ball
 
         Returns:
-            int: _description_
+            int: new radius of the ball
         """
         return int(max(self.MIN_BALL_RADIUS, self.BALL_RADIUS - self.BALL_RADIUS_INCREMENT))
     
     def get_combo(self) -> None:
-        """_summary_
+        """Gets a new combo
 
         Returns:
-            _type_: _description_
+            None: rewrite the combo to a new value
         """
         if self.combo_counter_item >= 1:
             past_timestamp = self.popped_colors[self.combo_counter_item - 1]['timestamp']
@@ -147,6 +154,9 @@ class GameInitializationUtils():
         authenticity of constants from dataclass
     """
     def __init__(self):
+        """
+            Initializes required constants and class objects
+        """
         self.logger = CreateGameLogger()
         self.system_parser = SystemGameCustomization()
         

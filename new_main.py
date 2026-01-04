@@ -15,13 +15,6 @@ from config.config import Preloading, SystemGameCustomization
 
 class BallHeadGame():
     def __init__(self):
-        self.system_parser = SystemGameCustomization()
-        
-        self.paths_creator = PathsCreator()
-        self.paths_creator.create_init_paths()
-        self.paths_moder = PathsModer()
-        self.paths_moder.get_path_mode(mode=self.system_parser.GAME_MODE)
-        
         self.logger = CreateGameLogger()
         self.logger.get_logger()
         
@@ -39,7 +32,14 @@ class BallHeadGame():
         if self.preloading_params.IS_LOAD_NUMPY_ENGINE:
             self.engine_utils.load_engine()
         else:
-            self.engine_utils.create_engine()  
+            self.engine_utils.create_engine()          
+        
+        self.system_parser = SystemGameCustomization()
+        
+        self.paths_creator = PathsCreator()
+        self.paths_creator.create_init_paths()
+        self.paths_moder = PathsModer()
+        self.paths_moder.get_path_mode(mode=self.system_parser.GAME_MODE)
         
         self.all_params_validator = GameParamsValidator()
         self.all_params_validator.validation()         

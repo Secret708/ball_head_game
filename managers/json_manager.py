@@ -8,9 +8,12 @@ import time
 
 class JsonLoader():
     """
-        Initializes the paths, constants, and variables required for the class
+        Class for loading data from JSON
     """
     def __init__(self):
+        """
+            Initialize the necessary variables and class objects
+        """
         self.paths_parser = PATHS()
         self.params = GameParams()
         self.system_parser = SystemGameCustomization()
@@ -103,9 +106,12 @@ class JsonLoader():
         
 class JsonCreator():
     """
-        Initializes the paths, constants, and variables required for the class
+        A class for loading game data into JSON
     """
     def __init__(self):
+        """
+            Initializes the paths, constants, and variables required for the class
+        """
         self.system_parser = SystemGameCustomization()
         self.logger = CreateGameLogger()
         self.paths_parser = PATHS()
@@ -161,9 +167,12 @@ class JsonCreator():
     
 class JsonUpdater():
     """
-        Initializes the paths, constants, and variables required for the class
+        Class for updating data in JSON files
     """
     def __init__(self):
+        """
+            Initializes the paths, constants, and variables required for the class
+        """
         self.system_parser = SystemGameCustomization()
         self.paths_parser = PATHS()
         self.logger = CreateGameLogger()

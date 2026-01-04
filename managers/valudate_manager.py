@@ -11,6 +11,9 @@ class GameParamsValidator():
         A class for validating constants that have been changed by the user
     """
     def __init__(self):
+        """
+            Initialize the required class objects
+        """
         self.logger = CreateGameLogger()
         self.paths_parser = PATHS()
         self.customisation_parser = CustomizationGame()

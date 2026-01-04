@@ -1,13 +1,20 @@
-from config.config import GameParams, SystemGameCustomization
+from config.config import GameParams, SystemGameCustomization, CustomizationGame
 
 import mediapipe as mp
 import numpy as np
 import cv2
 
 class MediapipeManager():
+    """
+        Manages real-time face detection using MediaPipe
+    """
     def __init__(self):
+        """
+            Initialized mediapipe surfaces and object classes
+        """
         self.params_parser = GameParams()
         self.system_parser = SystemGameCustomization()
+        self.customization_parser = CustomizationGame()
         
         self.IS_MULTIPLAYER = self.params_parser.IS_MULTIPLAYER
         self.TRACKING_RANGE = self.system_parser.TRACKING_RANGE
@@ -23,9 +30,17 @@ class MediapipeManager():
         self.players_faces = []
         
     def detect_face(self, frame: np.ndarray) -> None:
+        """Getting the face hitbox using mediapipe
+
+        Args:
+            frame (np.ndarray): an array of numbers obtained using OpenCV
+
+        Returns:
+            None: writes the coordinates of the face hitbox to a variable
+        """
         try:
-            rgb = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
-            results = self.face_detection.progress(rgb)
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            results = self.face_detection.process(rgb)
             image_bgr = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
             
             if results.detections:
@@ -40,8 +55,8 @@ class MediapipeManager():
                     width = int(bbox.width * w)
                     height = int(bbox.height * h)
                 
-                    margin_x = int(width * self.HITBOX_PERCENTAGES)
-                    margin_y = int(height * self.HITBOX_PERCENTAGES)
+                    margin_x = int(width * self.customization_parser.HITBOX_PERCENTAGES)
+                    margin_y = int(height * self.customization_parser.HITBOX_PERCENTAGES)
                 
                     x = x + margin_x
                     y = y + margin_y

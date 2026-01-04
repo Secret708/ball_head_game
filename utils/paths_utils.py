@@ -4,10 +4,12 @@ from utils.utils import CreateGameLogger
 from pathlib import Path
 
 class PathsCreator():
-    """_summary_
+    """
+        Class for creating initialization paths
     """
     def __init__(self):
-        """_summary_
+        """
+            Initialize the necessary class objects and constants
         """
         self.paths_parser = PATHS()
         self.logger = CreateGameLogger()
@@ -19,10 +21,10 @@ class PathsCreator():
         self.GAME_GRAPHICS_DIR = Path(self.paths_parser.PATH_TO_FOLDER_FOR_STORING_GRAPHICS)
     
     def create_init_paths(self) -> None:
-        """_summary_
+        """Сreates the necessary initialization paths
 
         Returns:
-            _type_: _description_
+            None: creates paths
         """
         self.GAME_DATA_DIR.mkdir(exist_ok=True)
         self.GAME_GRAPHICS_DIR.mkdir(exist_ok=True)
@@ -34,10 +36,12 @@ class PathsCreator():
         return None
 
 class PathsModer():
-    """_summary_
+    """
+        The class that defines the PATH_MODE value
     """
     def __init__(self):
-        """_summary_
+        """
+            Initialize the necessary class objects and constants
         """
         self.paths_parser = PATHS()
         
@@ -45,13 +49,13 @@ class PathsModer():
         self.PATHS_FOR_STORING_GAME_MODES_STATS = self.paths_parser.PATHS_FOR_STORING_GAME_MODES_STATS
     
     def get_path_mode(self, mode: str) -> None:
-        """_summary_
+        """Overrides PATH_MODE depending on GAME_MODE
 
         Args:
-            mode (str): _description_
+            mode (str): GAME_NODE
 
         Returns:
-            _type_: _description_
+            None: overwrites the PATH_MODE variable
         """
         if mode == 'singleplayer':
             self.PATH_MODE = self.PATHS_FOR_STORING_GAME_MODES_STATS[1]

@@ -1,21 +1,20 @@
 from config.config import GameParams, SystemGameCustomization, CustomizationGame
 from utils.utils import CreateGameLogger
 from utils.game_utils import MathGameUtils
+from utils.engine_utils import EngineUtils
 from managers.music_manager import MusicManager
-# from utils.engine_utils import 
 
 import numpy as np
 import time
-
-class MainManager():
-    def __init__(self):
-        pass
     
 class GameUpdater():
     """
-        Class for leveling up in the game
+        Class for updating the game (level and balls)
     """
     def __init__(self):
+        """
+            We initialize the necessary parameters and create class objects
+        """
         self.params_parser = GameParams()
         self.system_params = SystemGameCustomization()
         self.customization_parser = CustomizationGame()
@@ -85,8 +84,10 @@ class GameUpdater():
             return False
                 
     def _update_level_params(self) -> None:
-        """
-            Updates all game parameters, adding updated versions to the data class
+        """Updates all game parameters, adding updated versions to the data class
+
+        Returns:
+            None: updates the parameters of a dataclass
         """
         self.params_parser.level = self.level
         self.params_parser.score = self.score
@@ -94,14 +95,16 @@ class GameUpdater():
         self.customization_parser.WEIGHTS = self.WEIGHTS
         self.customization_parser.BALL_RADIUS = self.BALL_RADIUS
         self.params_parser.new_cooldown = self.new_cooldown
-        self.params_parser.level_stats = self.level_stast
+        self.params_parser.level_stats = self.level_stats
         self.logger.record_log(message='Game parameters have been changed during a level update', log_type='info')
         
+        return None
+        
     def is_touch_ball(self) -> bool:
-        """_summary_
+        """Checks for collision between the ball and the player
 
         Returns:
-            bool: _description_
+            bool: returns True if there was a touch and False if there was not
         """
         if self.ball_position is None:
             return False
@@ -115,7 +118,7 @@ class GameUpdater():
         distance = np.sqrt((x_ball - closest_x)**2 + (y_ball - closest_y)**2)
 
         if distance <= self.BALL_RADIUS:
-            ball_score = self.COLORS_TO_SCORE[self.ball_color]
+            ball_score = self.params_parser.COLOR_TO_SCORE[self.params_parser.ball_color]
             if ball_score == 'dead' and self.level >= 4:
                 self.params_parser.DEAD = True
                 self.params_parser.IS_BALL_IN_FRAME = False
@@ -123,25 +126,29 @@ class GameUpdater():
             
             if ball_score == '2X' and self.level >= 2:
                 self.params_parser.point_multiplier = 2
-                self.params_parser.point_multiplier_time = time.time()   
-                self.params_parser.IS_MULTIPLAYER = True
+                self.params_parser.point_multiplier_time = time.time()
+                self.params_parser.multipliers_is_run = True
                 
             if ball_score == '3X' and self.level >= 2:
                 self.params_parser.point_multiplier = 3
                 self.params_parser.point_multiplier_time = time.time()
-                self.params_parser.IS_MULTIPLAYER = True
+                self.params_parser.multipliers_is_run = True
                 
             self.balls_popped += 1
             self.params_parser.IS_BALL_IN_FRAME = False
             self.logger.record_log(message=f'Popping the balloon. Score: +{ball_score}', log_type='info')
             self._write_stats(ball_score, self.params_parser.game_time)
             self.math_utils.get_combo()
-            points = (ball_score + self.params_parser.combo / 10) * self.params_parser.point_multiplier
+            if isinstance(ball_score, str):
+                numeric_score = 0
+            else:
+                numeric_score = ball_score
+            points = (numeric_score + self.params_parser.combo / 10) * self.params_parser.point_multiplier
             score = self.score + np.ceil(points * 10) / 10
             total_score =  self.total_score + np.ceil(points * 10) / 10
             self.params_parser.score = score
             self.params_parser.total_score = total_score
-            if self.update_level(self.params_parser.game_time):
+            if self.update_level():
                 self.music_manager.play_level_music()
             else:
                 self.music_manager.play_ball_music()
@@ -151,61 +158,188 @@ class GameUpdater():
         return False
     
     def _write_stats(self, ball_score: int, game_time: int=1) -> None:
-        """_summary_
+        """Helper function for writing statistics to a file
 
         Args:
-            ball_score (int): _description_
-            game_time (int, optional): _description_. Defaults to 1.
+            ball_score (int): number of points per ball
+            game_time (int, optional): time spent in the game. Defaults to 1.
 
         Returns:
-            _type_: _description_
+            None: writes certain data into lists and dictionaries
         """
-        self.data_graphic_pop.append({
+        self.params_parser.data_graphic_pop.append({
             'timestamp': round(game_time),
             'total_score': self.total_score,
             'level': self.level
         })
-        self.popped_colors.append({
-            'ball_color': self.COLOR_TO_NAME_COLOR[self.ball_color],
+        self.params_parser.popped_colors.append({
+            'ball_color': self.params_parser.COLOR_TO_NAME_COLOR[self.params_parser.ball_color],
             'points_per_ball': ball_score,
             'timestamp': round(game_time),
-            'ball_x': self.ball_position[0],
-            'ball_y': self.ball_position[1]
+            'ball_x': self.params_parser.ball_position[0],
+            'ball_y': self.params_parser.ball_position[1],
+            'combo': self.params_parser.combo
         })
+        return None
         
 class GameBallMaker():
+    """
+        Class for generating balls in singleplayer and multiplayer modes
+    """
     def __init__(self):
-        self.engine = None
-    
-    def get_ball(self):
-        current_time = time.time()
-        if self.level > 3:
-            self.is_ball_in_frame = False
+        """
+            Creates class objects and initializes the NumPy engine
+        """
+        self.engine_utils = EngineUtils()
+        self.customization_parser = CustomizationGame()
+        self.system_parser = SystemGameCustomization()
+        self.params_parser = GameParams()
+        self.logger = CreateGameLogger()
         
-        if not self.is_ball_in_frame and current_time - self.spawn_time > self.new_cooldown:
-            self.logger.info('Generating the position of the new ball')
+        self.engine = self.engine_utils.engine
+    
+    def get_ball(self, bbox_face: tuple[int, int, int, int], frame_shape: tuple[int, int, int]) -> None:
+        """We get the position and color for the new ball
+
+        Args:
+            bbox_face (tuple[int, int, int, int]): face position from mediapipe (face rectangle)
+            frame_shape (tuple[int, int, int]): frame coordinates
+
+        Returns:
+            None: updates the required data in the dataclass
+        """
+        current_time = time.time()
+        if self.params_parser.level > 3:
+            self.params_parser.IS_BALL_IN_FRAME = False
+        
+        if not self.params_parser.IS_BALL_IN_FRAME and current_time - self.params_parser.spawn_time > self.params_parser.new_cooldown:
+            self.logger.record_log(message='Generating the position of the new ball', log_type='info')
             frame_height, frame_width = frame_shape[:2]
             
             x_face, y_face, width_face, height_face = bbox_face
             
-            for _ in range(self.GENERATION_ATTEMPS):  
-                ball_x = self.engine.integers(self.BALL_RADIUS, frame_width - self.BALL_RADIUS)
-                ball_y = self.engine.integers(self.BALL_RADIUS, frame_height - self.BALL_RADIUS)
+            for _ in range(self.system_parser.GENERATION_ATTEMPS):  
+                ball_x = self.engine.integers(self.customization_parser.BALL_RADIUS, frame_width - self.customization_parser.BALL_RADIUS)
+                ball_y = self.engine.integers(self.customization_parser.BALL_RADIUS, frame_height - self.customization_parser.BALL_RADIUS)
 
                 closest_x = np.clip(ball_x, x_face, x_face + width_face)
                 closest_y = np.clip(ball_y, y_face, y_face + height_face)
                 distance = np.sqrt((ball_x - closest_x)**2 + (ball_y - closest_y)**2)
 
-                if distance > self.BALL_RADIUS + 10:
-                    self.ball_position = (ball_x, ball_y)
-                    self.ball_color = tuple(self.engine.choice(self.BALL_COLORS, p=self.WEIGHTS).tolist())
-                    ball_color = self.COLOR_TO_NAME_COLOR[self.ball_color]
+                if distance > self.customization_parser.BALL_RADIUS + 10:
+                    self.params_parser.ball_position = (ball_x, ball_y)
+                    self._get_valuable_ball_color()                                                
+                    self.params_parser.spawn_time = current_time
+                    self.params_parser.IS_BALL_IN_FRAME = True
+        
+        return None
     
-    def get_ball_in_multiplayer(self):
-        pass
+    def get_ball_in_multiplayer(self, frame_shape: tuple[int, int, int]) -> bool:
+        """Gets ball data in multiplayer mode
+
+        Args:
+            frame_shape (tuple[int, int, int]): frame coordinates
+
+        Returns:
+            bool: returns True if the ball was found and False if it was not found.
+        """
+        if self.params_parser.level > 3:
+            self.params_parser.IS_BALL_IN_FRAME = False
+        
+        if self.params_parser.IS_BALL_IN_FRAME:
+            return False
+
+        current_time = time.time()
+        if current_time - self.params_parser.spawn_time <= self.params_parser.new_cooldown:
+            return False
+
+        faces = self.params_parser.multiplayer_faces
+        if not faces:
+            return False
+
+        for attempt in range(self.system_parser.GENERATION_ATTEMPS):
+            candidates = []
+            for face in faces:
+                cand = self._generate_ball_candidate(face, frame_shape)
+                if cand is None:
+                    break 
+                candidates.append(cand)
+            else:
+                for ball_pos in candidates:
+                    bx, by = ball_pos
+                    safe = True
+                    for face in faces:
+                        x, y = face['x'], face['y']
+                        w, h = face['width'], face['height']
+                        closest_x = np.clip(bx, x, x + w)
+                        closest_y = np.clip(by, y, y + h)
+                        dist = np.hypot(bx - closest_x, by - closest_y)
+                        if dist <= self.customization_parser.BALL_RADIUS:
+                            safe = False
+                            break
+                    if safe:
+                        self.params_parser.ball_position = (bx, by)
+                        self._get_valuable_ball_color()
+                        self.params_parser.spawn_time = current_time
+                        self.params_parser.IS_BALL_IN_FRAME = True
+                        self.logger.record_log(message=f"Safe ball found at {bx}, {by} on attempt {attempt}", log_type='info')
+                        return True
+
+        self.logger.record_log(message="Failed to generate any safe ball after all attempts", log_type='warning')
+        return False
     
-    def _generate_ball_candidate(self):
-        pass
+    def _generate_ball_candidate(self, avoid_face: dict, frame_shape: tuple[int, int, int]) -> tuple[int, int] | None:
+        """A helper function that generates a single ball position based on the players' face positions
+
+        Args:
+            avoid_face (dict): face position from mediapipe
+            frame_shape (tuple[int, int, int]): frame coordinates
+
+        Returns:
+            tuple[int, int] | None: We return the candidate's position or None if we couldn't find it
+        """
+        h, w = frame_shape[:2]
+        x_f, y_f = avoid_face['x'], avoid_face['y']
+        w_f, h_f = avoid_face['width'], avoid_face['height']
+
+        for _ in range(self.system_parser.GENERATION_ATTEMPS):
+            bx = self.engine.integers(self.customization_parser.BALL_RADIUS, w - self.customization_parser.BALL_RADIUS)
+            by = self.engine.integers(self.customization_parser.BALL_RADIUS, h - self.customization_parser.BALL_RADIUS)
+
+            closest_x = np.clip(bx, x_f, x_f + w_f)
+            closest_y = np.clip(by, y_f, y_f + h_f)
+            dist = np.hypot(bx - closest_x, by - closest_y)
+
+            if dist > self.customization_parser.BALL_RADIUS + 10:
+                return (bx, by)
+        return None
     
-    def _is_valuable_ball_color(self, ball_color) -> bool:
-        pass
+    def _get_valuable_ball_color(self) -> None:
+        """Helper function to get the correct color of the ball
+
+        Raises:
+            RuntimeError: unknown error
+
+        Returns:
+            None: writes down the correct color of the ball
+        """
+        try:
+            ball_color = tuple(self.engine.choice(self.params_parser.BALL_COLORS, p=self.customization_parser.WEIGHTS).tolist())
+            ball_name_color = self.params_parser.COLOR_TO_NAME_COLOR[ball_color]
+            if self.params_parser.level < 2:
+                while ball_name_color in ('black', 'cyan', 'pink'):
+                    ball_color = tuple(self.engine.choice(self.params_parser.BALL_COLORS, p=self.customization_parser.WEIGHTS).tolist())
+                    ball_name_color = self.params_parser.COLOR_TO_NAME_COLOR[ball_color]
+            if self.params_parser.level < 4:
+                while ball_name_color == 'black':
+                    ball_color = tuple(self.engine.choice(self.params_parser.BALL_COLORS, p=self.customization_parser.WEIGHTS).tolist())
+                    ball_name_color = self.params_parser.COLOR_TO_NAME_COLOR[ball_color]
+            if self.params_parser.multipliers_is_run and (ball_color == 'cyan' or ball_color == 'pink') and self.params_parser.level >= 2:
+                while ball_name_color == 'cyan' or ball_color == 'pink':
+                    ball_color = tuple(self.engine.choice(self.params_parser.BALL_COLORS, p=self.customization_parser.WEIGHTS).tolist())
+                    ball_name_color = self.params_parser.COLOR_TO_NAME_COLOR[ball_color]       
+            self.params_parser.ball_color = ball_color
+            return None
+        except Exception as e:
+            self.logger.record_log(message=f'An unknown error occurred: {e}', log_type='error')
+            raise RuntimeError(f'An unknown error occurred: {e}')                  

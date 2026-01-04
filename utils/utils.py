@@ -5,15 +5,21 @@ from config.config import PATHS, CustomizationGame, SystemGameCustomization
 from utils.paths_utils import PathsModer
 
 class CreateGameLogger():
-    """_summary_
+    """
+        Class for working with a game logger
     """
     def __init__(self):
+        """
+            Initialize the necessary class objects and constants
+        """
         self.system_customization_parser = SystemGameCustomization()
-        self.GAME_MODE = self.system_customization_parser.GAME_MODE
-        self.paths_moder = PathsModer()
-        self.paths_moder.get_path_mode(mode=self.GAME_MODE)
+        self.paths_moder = PathsModer()        
         self.path_parser = PATHS()
         self.customization_parser = CustomizationGame()
+        
+        self.GAME_MODE = self.system_customization_parser.GAME_MODE
+        self.paths_moder.get_path_mode(mode=self.GAME_MODE)
+        
         self.LOGGER_NAME = self.customization_parser.LOGGER_NAME
         self.PATH_TO_SAVE_LOG = self.path_parser.PATH_TO_GAME_LOG
         self.PATH_FOR_STORING_JSON = Path(self.path_parser.PATH_TO_FOLDER_FOR_STORING_JSON)
@@ -21,10 +27,10 @@ class CreateGameLogger():
         self.game_logger = self.get_logger()
         
     def get_logger(self) -> any:
-        """_summary_
+        """Receives a game logger
 
         Returns:
-            any: _description_
+            any: returns the logger object
         """
         logging.basicConfig(
             level=logging.DEBUG,
@@ -39,14 +45,14 @@ class CreateGameLogger():
         return logger
     
     def record_log(self, message: str, log_type: str) -> None:
-        """_summary_
+        """Prints and writes a new log message
 
         Args:
-            message (str): _description_
-            log_type (str): _description_
+            message (str): the message the user wants to convey in the log
+            log_type (str): log type
 
         Returns:
-            _type_: _description_
+            None: prints and writes a new log message
         """
         if log_type == 'error':
             self.game_logger.error(message)
@@ -60,9 +66,13 @@ class CreateGameLogger():
         return None
     
 class CreateAppLogger():
-    """_summary_
+    """
+        Class for working with a app logger
     """
     def __init__(self):
+        """
+            Initialize the necessary class objects and constants
+        """ 
         self.path_parser = PATHS()
         self.APPLOGGERNAME = self.path_parser.PATH_TO_FOLDER_FOR_STORING_APP_LOG
         self.PATH_TO_APP_LOG = self.path_parser.PATH_TO_APP_LOG
@@ -70,10 +80,10 @@ class CreateAppLogger():
         self.app_logger = self.create_app_logger()
     
     def create_app_logger(self) -> any:
-        """_summary_
+        """Receives a app logger
 
         Returns:
-            any: _description_
+            any: returns the logger object
         """
         logging.basicConfig(
             level=logging.DEBUG,
@@ -88,14 +98,14 @@ class CreateAppLogger():
         return logger
     
     def record_log(self, message: str, log_type: str) -> None:
-        """_summary_
+        """Prints and writes a new log message
 
         Args:
-            message (str): _description_
-            log_type (str): _description_
+            message (str): the message the user wants to convey in the log
+            log_type (str): log type
 
         Returns:
-            _type_: _description_
+            None: prints and writes a new log message
         """
         if log_type == 'error':
             self.app_logger.error(message)
