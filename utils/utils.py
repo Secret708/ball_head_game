@@ -1,9 +1,10 @@
-import logging
-from pathlib import Path
-
-from config.config import PATHS, CustomizationGame, SystemGameCustomization
+from config.config import PATHS, CustomizationGame, SystemGameCustomization, GameParams, Preloading
 from utils.paths_utils import PathsModer
 
+import logging
+import cv2
+from pathlib import Path
+import numpy as np
 class CreateGameLogger():
     """
         Class for working with a game logger
@@ -74,6 +75,7 @@ class CreateAppLogger():
             Initialize the necessary class objects and constants
         """ 
         self.path_parser = PATHS()
+        
         self.APPLOGGERNAME = self.path_parser.PATH_TO_FOLDER_FOR_STORING_APP_LOG
         self.PATH_TO_APP_LOG = self.path_parser.PATH_TO_APP_LOG
         self.PATH_TO_FOLDER_FOR_STORING_APP_LOG = Path(self.path_parser.PATH_TO_FOLDER_FOR_STORING_APP_LOG)
@@ -117,3 +119,83 @@ class CreateAppLogger():
             self.app_logger.critical(message)
             
         return None
+    
+class CameraUtils():
+    """
+        Camera setup and writer class for OpenCV
+    """
+    def __init__(self):
+        """
+            Initializes paths, variables, and creates class objects
+        """
+        self.logger = CreateGameLogger()
+        self.params_parser = GameParams()
+        self.system_parser = SystemGameCustomization()
+        self.preloading_params = Preloading()
+        self.paths_parser = PATHS()
+
+        self.fps = 0
+
+        self.path_to_output_video = str(Path(self.paths_parser.PATH_TO_FOLDER_FOR_STORING_JSON) / self.paths_parser.PATH_MODE / self.paths_parser.PATH_TO_OUTPUT_VIDEO)
+        
+    def get_camera(self) -> None:
+        """Gets the camera using opencv
+
+        Raises:
+            RuntimeError: failed to open camera (invalid CAMERA INDEX)
+            RuntimeError: unknown errors
+
+        Returns:
+            None: writes the camera to a variable and configures it
+        """
+        try:
+            self.params_parser.cap = cv2.VideoCapture(self.system_parser.CAMERA_INDEX)
+            
+            if not self.preloading_params.IS_RECORD_VIDEO:
+                self.params_parser.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.system_parser.FRAME_WIDTH)
+                self.params_parser.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.system_parser.FRAME_HEIGHT)
+            
+            if not self.params_parser.cap.isOpened():
+                self.logger.record_log(message='Unable to open the camera. You may have specified an incorrect CAMERA_INDEX or the program could not find it', log_type='error')
+                raise RuntimeError('Cannot open camera')
+            
+            self.fps = self.params_parser.cap.get(cv2.CAP_PROP_FPS)
+            if self.fps <= 0:
+                self.fps = 20.0
+            return None
+        
+        except Exception as e:
+            self.logger.record_log(message=f'An unexpected error has occurred: {e}', log_type='error')
+            raise RuntimeError('The camera was not open')
+            
+    def get_writer(self, frame: np.ndarray) -> bool:
+        """Gets the writer using opencv and writes it to a variable
+
+        Args:
+            frame (np.ndarray): image data array from opencv
+
+        Raises:
+            RuntimeError: unknown errors
+
+        Returns:
+            bool: returns True if the writer was successfully created and returns False if it failed to create
+        """
+        try:
+            if self.params_parser.writer is None and self.preloading_params.IS_RECORD_VIDEO:
+                h, w = frame.shape[:2]
+                self.fps = self.params_parser.cap.get(cv2.CAP_PROP_FPS) or 20.0
+                self.params_parser.writer = cv2.VideoWriter(
+                    self.path_to_output_video,
+                    self.FOURCC,
+                    self.fps,
+                    (w, h),
+                    isColor=True
+                )
+                return True
+            
+            else:
+                return False
+            
+        except Exception as e:
+            self.logger.record_log(message=f'An unexpected error has occurred: {e}', log_type='error')
+            raise RuntimeError('The writer was not open')
