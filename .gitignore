@@ -1,0 +1,18 @@
+# Python files
+__pycache__/*
+*.pyc
+venv/
+.env
+
+# Project files
+app/*
+game_logs/*
+graphics/*
+*.log
+*.pkl
+*.mp4
+
+# IDE files
+.idea/
+.vscode/
+.DS_Store
