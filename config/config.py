@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import List, Tuple, TypedDict, Dict
+from typing import List, Tuple, TypedDict, Dict, Any
 
 class PopColor(TypedDict):
     """This class shows what data a particular dictionary stores in itself
@@ -56,6 +56,7 @@ class PlayerFaces(TypedDict):
     y: int | float
     width: int | float
     height: int | float
+
 @dataclass
 class PATHS:
     """Dataclass for storing paths
@@ -137,9 +138,6 @@ class PATHS:
             self.PATH_TO_APP_LOG,
             self.PATH_TO_GAME_LOG,
             self.PATH_TO_FOLDER_FOR_STORING_GRAPHICS,
-            self.PATHS_FOR_STORING_GAME_MODES_STATS[0],
-            self.PATHS_FOR_STORING_GAME_MODES_STATS[1],
-            self.PATHS_FOR_STORING_GAME_MODES_STATS[2],
             self.PATH_TO_SAVE_GAME_STATS,
             self.PATH_TO_SAVE_RECORD_STATS,
             self.PATH_TO_SAVE_GAME_CONSTANTS,
@@ -159,13 +157,13 @@ class PATHS:
         ] 
         return file_paths
     
-    def _get_file_extencion(self) -> list:
+    def _get_file_extension(self) -> list:
         """Helper function that gets the full list of extensions of all source files
 
         Returns:
             list: list of file extensions
         """
-        extension_files = ['', '.mp4', '.mp3', '.mp3', '.mp3', '', '', '', '.log', '.log', '', '', '', '', '.json', '.json', '.json', '.png', '.png', '.png', '.png', '.png', '.png', '.json', '.png', '.json', '.json', '.pkl', '.txt', '.png']
+        extension_files = ['', '.mp4', '.mp3', '.mp3', '.mp3', '', '', '', '.log', '.log', '', '.json', '.json', '.json', '.png', '.png', '.png', '.png', '.png', '.png', '.json', '.png', '.json', '.json', '.pkl', '.txt', '.png']
         return extension_files
             
 @dataclass
@@ -189,7 +187,7 @@ class CustomizationGame:
         WEIGHTS (List[float]): weights for numpy engine
         COMBO_MAX_TIMESTAMP (float): maximum combo streak increase time
         VOLUME (float): sound volume
-        COLORS_TO_SCORE (List[int | str]): a list showing what colors of balls are worth how many points
+        COLORS_TO_SCORE (List[int | str]): a list showing what colors of balls are worth how mAny points
     """
     LOGGER_NAME: str='GAME_LOG'
     MONITOR_NAME: str='BALL GAME'
@@ -232,7 +230,7 @@ class SystemGameCustomization:
         MAX_FACES_IN_MULTIPLAYER (int): the maximum number of persons that the game can track in multiplayer mode
         SEED (int): numpy engine probability number
     """
-    GAME_MODE: str='singleplayer'
+    GAME_MODE: str='time_mode'
     MAX_TEST: int=5
     CAMERA_INDEX: int=0
     FRAME_WIDTH: int=1280
@@ -244,11 +242,11 @@ class SystemGameCustomization:
     GENERATION_ATTEMPS: int=100
     POINTS_PER_LEVEL: int=30
     LEVEL_UP_INCREMENT: int=10
-    WEIGHTS_INCREMENT: float=0.1
-    MULTIPLIER_TIME_FOR_END: int=10
+    WEIGHTS_INCREMENT: float=0.001
+    MULTIPLIER_TIME_FOR_END: int=5
     TIME_FOR_END_GAME: int=60
     MAX_FACES_IN_MULTIPLAYER: int=3
-    SEED: int=42
+    SEED: int=123
     
 @dataclass
 class Preloading:
@@ -259,7 +257,7 @@ class Preloading:
         IS_LOAD_DATA_FOR_GAME (bool): is responsible for loading statistics of the last game from a json file
         IS_LOAD_NUMPY_ENGINE (bool): responsible for loading the state numpy engine
         IS_LOAD_SEED (bool): responsible for loading SEED for the numpy engine
-        IS_LOAD_CONSTANTS (bool): responsible for loading constants from a file
+        IS_LOAD_CONSTANTS (bool): responsible for loading constants from a file 
     """
     IS_RECORD_VIDEO: bool=False
     IS_LOAD_DATA_FOR_GAME: bool=False
@@ -288,7 +286,8 @@ class GameParams:
     
     Attributes:
         IS_MULTIPLAYER (bool): a flag that determines whether the user is playing in multiplayer mode
-        multipliers_is_run (bool): 
+        IS_TIME_FOR_END_GAME_MODE (bool): A flag indicating that the user is playing in time_mode
+        multipliers_is_run (bool): a flag indicating whether multiplayer is currently active
         total_score (int): total points
         score (int): points to move to a new layer level
         level (int): difficulty level
@@ -298,13 +297,13 @@ class GameParams:
         start_time (int | float): start time
         new_cooldown (int | float): new cooldown for ball spawning
         IS_BALL_IN_FRAME (bool): a flag indicating whether there is a ball in the frame
-        ball_position (tuple[int | float, int | float] | None):
+        ball_position (tuple[int | float, int | float] | None): ball position in x and y
         spawn_time (int | float): last ball spawn time
-        writer (any): video note taker
-        cap (any): camera
+        writer (Any): video note taker
+        cap (Any): camera
         fps (float | int): fps in game and camera
         pygame_is_not_init (bool): pygame initialization flag
-        level_stats (List[Dict[LevelStats]]): list with statistics by level
+        level_stats (Dict[str, LevelStats]): list with statistics by level
         popped_colors (list[PopColor]): list with statistics of popped balloons
         data_graphic_pop (list[DataGraphicPop]): list with statistics of burst balloons for graphs
         combo_counter_item (int): index of the last recorded popped ball in the list
@@ -313,16 +312,19 @@ class GameParams:
         bbox (None | tuple[int | float, int | float, int | float, int | float]): rectangle coordinates of a specific person
         DEAD (bool): a flag indicating whether the user died from the bomb ball
         point_multiplier_time (int | float): multiplier startup time
-        COLOR_TO_NAME_COLOR (dict[tuple[int, int, int], str]): 
-        BALL_COLORS (list[tuple[int, int, int]]):
-        ball_color (tuple | None):
-        COLOR_TO_SCORE (dict[tuple[int, int, int], int | str]):
+        COLOR_TO_NAME_COLOR (dict[tuple[int, int, int], str]): a dictionary of the colors of balloons based on their RGB color
+        BALL_COLORS (list[tuple[int, int, int]]): list of all ball colors
+        ball_color (tuple | None): color of one ball
+        drawing_canvas (Any | None): drawing canvas for creating output frame in cv2
+        COLOR_TO_SCORE_2 (dict[tuple[int, int, int], int | str]): a dictionary showing how a color is named by its RGB
+        engine (Any | None): Numpy Engine
     """
     IS_MULTIPLAYER: bool=False
+    IS_TIME_FOR_END_GAME_MODE: bool=False
     multipliers_is_run: bool=False
     total_score: int=0
     score: int=0
-    level: int=0
+    level: int=1
     combo: int=1
     point_multiplier: int=1
     game_time: (int | float)=0
@@ -331,11 +333,11 @@ class GameParams:
     IS_BALL_IN_FRAME: bool=False
     ball_position: (tuple[int | float, int | float] | None)=None
     spawn_time: (int | float)=0
-    writer: any=None
-    cap: any=None
+    writer: Any=None
+    cap: Any=None
     fps: (float | int)=0
     pygame_is_not_init: bool=True
-    level_stats: List[Dict[LevelStats]]=field(default_factory=lambda: [])
+    level_stats: Dict[str, LevelStats]=field(default_factory=lambda: {})
     popped_colors: list[PopColor]=field(default_factory=lambda: [])
     data_graphic_pop: list[DataGraphicPop]=field(default_factory=lambda: [])
     combo_counter_item: int=0
@@ -344,14 +346,16 @@ class GameParams:
     bbox: (None | tuple[int | float, int | float, int | float, int | float])=None
     DEAD: bool=False
     point_multiplier_time: (int | float)=0
-    COLOR_TO_NAME_COLOR: dict[tuple[int, int, int], str]={(255, 0, 0): 'blue', (0, 255, 0): 'green', (0, 0, 255): 'red', (0, 255, 255): 'yellow', (255, 255, 255): 'white', (255, 0, 255): 'purple', (0, 0, 0): 'black', (203, 192, 255): 'pink', (255, 255, 0): 'cyan'}
+    COLOR_TO_NAME_COLOR: dict[tuple[int, int, int], str]=field(default_factory=lambda: {(255, 0, 0): 'blue', (0, 255, 0): 'green', (0, 0, 255): 'red', (0, 255, 255): 'yellow', (255, 255, 255): 'white', (255, 0, 255): 'purple', (0, 0, 0): 'black', (203, 192, 255): 'pink', (255, 255, 0): 'cyan'})
     BALL_COLORS: list[tuple[int, int, int]]=field(default_factory=lambda: [(255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 255, 255), (255, 255, 255), (255, 0, 255), (0, 0, 0), (203, 192, 255), (255, 255, 0)])
     ball_color: (tuple | None)=None
-    COLOR_TO_SCORE: dict[tuple[int, int, int], int | str] = field(init=False)
+    drawing_canvas: (Any | None)=None
+    COLOR_TO_SCORE_2: dict[tuple[int, int, int], int | str] = field(init=False)
+    engine: (Any | None)=None
     
     def __post_init__(self):
         cust_game = CustomizationGame()
-        self.COLOR_TO_SCORE = {
+        self.COLOR_TO_SCORE_2 = {
             (255, 0, 0): cust_game.COLORS_TO_SCORE[0], 
             (0, 255, 0): cust_game.COLORS_TO_SCORE[1], 
             (0, 0, 255): cust_game.COLORS_TO_SCORE[2], 
@@ -362,3 +366,13 @@ class GameParams:
             (203, 192, 255): cust_game.COLORS_TO_SCORE[7], 
             (255, 255, 0): cust_game.COLORS_TO_SCORE[8]
         }
+        
+@dataclass    
+class GameConfig:
+    paths: PATHS = PATHS()
+    customization: CustomizationGame = CustomizationGame()
+    system: SystemGameCustomization = SystemGameCustomization()
+    preloading: Preloading = Preloading()
+    game_params: GameParams = GameParams()
+    
+config = GameConfig()

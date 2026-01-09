@@ -1,7 +1,5 @@
-from config.config import GameParams, SystemGameCustomization, CustomizationGame
 from utils.utils import CreateGameLogger
 from utils.game_utils import MathGameUtils
-from utils.engine_utils import EngineUtils
 from managers.music_manager import MusicManager
 
 import numpy as np
@@ -11,32 +9,18 @@ class GameUpdater():
     """
         Class for updating the game (level and balls)
     """
-    def __init__(self):
-        """
-            We initialize the necessary parameters and create class objects
-        """
-        self.params_parser = GameParams()
-        self.system_params = SystemGameCustomization()
-        self.customization_parser = CustomizationGame()
-        self.math_utils = MathGameUtils()
-        self.music_manager = MusicManager()
-        self.logger = CreateGameLogger()
+    def __init__(self, config, logger):
+        """We initialize the necessary parameters and create class objects
         
-        self.score = self.params_parser.score
-        self.level = self.params_parser.level
-        self.POINTS_PER_LEVEL = self.system_params.POINTS_PER_LEVEL
-        self.LEVEL_UP_INCREMENT = self.system_params.LEVEL_UP_INCREMENT
-        self.game_time = self.params_parser.game_time
-        self.balls_popped = self.params_parser.balls_popped
-        self.total_score = self.params_parser.total_score
-        self.WEIGHTS = self.customization_parser.WEIGHTS
-        self.WEIGHTS_INCREMENT = self.system_params.WEIGHTS_INCREMENT
-        self.BALL_RADIUS = self.customization_parser.BALL_RADIUS
-        self.BALL_SPAWN_COOLDOWN = self.system_params.BALL_SPAWN_COOLDOWN
-        self.new_cooldown = self.params_parser.new_cooldown
-        self.ball_position = self.params_parser.ball_position
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
+            logger (Any): game logger
+        """
+        self.config = config
+        self.logger = logger
         
-        self.level_stats = self.params_parser.level_stats
+        self.math_utils = MathGameUtils(self.config)
+        self.music_manager = MusicManager(self.config, self.logger)
         
     def update_level(self) -> bool:
         """Checks for level update
@@ -44,60 +28,55 @@ class GameUpdater():
         Returns:
             bool: Returns True if the level and constants are updated, otherwise returns False
         """
-        if self.score >= self.POINTS_PER_LEVEL:
-            while self.score >= self.POINTS_PER_LEVEL:
+        if self.config.game_params.score >= self.config.system.POINTS_PER_LEVEL:
+            while self.config.game_params.score >= self.config.system.POINTS_PER_LEVEL:
                 self.logger.record_log(message='I update the level and reset self.score', log_type='info')
-                self.level_stats[f'Level_{self.level}'] = {
-                    'time': self.game_time,
-                    'balls_popped': self.balls_popped,
-                    'total_score': self.total_score
+                self.config.game_params.level_stats[f'Level_{self.config.game_params.level}'] = {
+                    'time': self.config.game_params.game_time,
+                    'balls_popped': self.config.game_params.balls_popped,
+                    'total_score': self.config.game_params.total_score
                 }
-                self.level += 1
-                self.score -= self.POINTS_PER_LEVEL
-                self.POINTS_PER_LEVEL += self.LEVEL_UP_INCREMENT
-                self.logger.record_log(message=f'The number of shackles required to advance to the next level has increased: {self.POINTS_PER_LEVEL}', log_type='info')
-                if self.level > 2:
-                    for i in range(len(self.WEIGHTS)):
+                self.config.game_params.level += 1
+                self.config.game_params.score -= self.config.system.POINTS_PER_LEVEL
+                self.config.system.POINTS_PER_LEVEL += self.config.system.LEVEL_UP_INCREMENT
+                self.logger.record_log(message=f'The number of shackles required to advance to the next level has increased: {self.config.system.POINTS_PER_LEVEL}', log_type='info')
+                if self.config.game_params.level > 2:
+                    for i in range(len(self.config.customization.WEIGHTS)):
                         if i == 6:
-                            self.WEIGHTS[i] = min(0.5, self.WEIGHTS[i] + self.WEIGHTS_INCREMENT)
+                            self.config.customization.WEIGHTS[i] = min(0.5, self.config.customization.WEIGHTS[i] + self.config.system.WEIGHTS_INCREMENT)
                         else:
-                            self.WEIGHTS[i] = self.math_utils.get_new_weight(self.WEIGHTS[i])
+                            self.config.customization.WEIGHTS[i] = self.math_utils.get_new_weight(self.config.customization.WEIGHTS[i])
                         
-                        total = sum(self.WEIGHTS)
+                        total = sum(self.config.customization.WEIGHTS)
                     if total <= 0:
                         self.logger.record_log(message="All weights became zero! Resetting to uniform.", log_type='warning')
-                        self.WEIGHTS = [1.0 / len(self.WEIGHTS)] * len(self.WEIGHTS)
+                        self.config.customization.WEIGHTS = [1.0 / len(self.config.customization.WEIGHTS)] * len(self.config.customization.WEIGHTS)
                     else:
-                        self.WEIGHTS = [w / total for w in self.WEIGHTS]
+                        self.config.customization.WEIGHTS = [w / total for w in self.config.customization.WEIGHTS]
 
-                    self.logger.record_log(message=f'New normalized weights: {self.WEIGHTS}', log_type='info')
-                    self.BALL_RADIUS = self.math_utils.new_ball_radius()
-                    self.logger.record_log(message=f'New ball radius: {self.BALL_RADIUS}', log_type='info')
-                    self.new_cooldown = float(self.BALL_SPAWN_COOLDOWN) - (self.level / 10) + 0.2
-                    self.new_cooldown = max(0.2, self.new_cooldown)
-                    if self.new_cooldown >= 0.2:
-                        self.logger.record_log(message=f'Level up! New new_cooldown: {self.new_cooldown}', log_type='info')
-                self._update_level_params()
+                    self.logger.record_log(message=f'New normalized weights: {self.config.customization.WEIGHTS}', log_type='info')
+                    self.config.customization.BALL_RADIUS = self.math_utils.new_ball_radius()
+                    self.logger.record_log(message=f'New ball radius: {self.config.customization.BALL_RADIUS}', log_type='info')
+                    self.config.game_params.new_cooldown = float(self.config.system.BALL_SPAWN_COOLDOWN) - (self.config.game_params.level / 10) + 0.2
+                    self.config.game_params.new_cooldown = max(0.2, self.config.game_params.new_cooldown)
+                    if self.config.game_params.new_cooldown >= 0.2:
+                        self.logger.record_log(message=f'Level up! New new_cooldown: {self.config.game_params.new_cooldown}', log_type='info')
             else:
                 return True
         else:
             return False
-                
-    def _update_level_params(self) -> None:
-        """Updates all game parameters, adding updated versions to the data class
+        
+    def update_multiplier(self) -> None:
+        """Function to refresh the multiplier (reset its effect after the timer expires)
 
         Returns:
-            None: updates the parameters of a dataclass
+            None: cancels the multiplier completely if it was working
         """
-        self.params_parser.level = self.level
-        self.params_parser.score = self.score
-        self.system_params.POINTS_PER_LEVEL = self.POINTS_PER_LEVEL 
-        self.customization_parser.WEIGHTS = self.WEIGHTS
-        self.customization_parser.BALL_RADIUS = self.BALL_RADIUS
-        self.params_parser.new_cooldown = self.new_cooldown
-        self.params_parser.level_stats = self.level_stats
-        self.logger.record_log(message='Game parameters have been changed during a level update', log_type='info')
-        
+        if self.config.game_params.multipliers_is_run and (time.time() - self.config.game_params.point_multiplier_time >= self.config.system.MULTIPLIER_TIME_FOR_END):
+            self.config.game_params.point_multiplier_time = 0
+            self.config.game_params.point_multiplier = 1
+            self.config.game_params.multipliers_is_run = False
+            self.logger.record_log(message='The multiplier has expired. The multiplier has been reset', log_type='info')
         return None
         
     def is_touch_ball(self) -> bool:
@@ -106,53 +85,52 @@ class GameUpdater():
         Returns:
             bool: returns True if there was a touch and False if there was not
         """
-        if self.ball_position is None:
+        if self.config.game_params.ball_position is None:
             return False
 
-        x_ball, y_ball = self.ball_position
-        x_face, y_face, w_face, h_face = self.params_parser.bbox
+        x_ball, y_ball = self.config.game_params.ball_position
+        x_face, y_face, w_face, h_face = self.config.game_params.bbox
 
         closest_x = np.clip(x_ball, x_face, x_face + w_face)
         closest_y = np.clip(y_ball, y_face, y_face + h_face)
 
         distance = np.sqrt((x_ball - closest_x)**2 + (y_ball - closest_y)**2)
 
-        if distance <= self.BALL_RADIUS:
-            ball_score = self.params_parser.COLOR_TO_SCORE[self.params_parser.ball_color]
-            if ball_score == 'dead' and self.level >= 4:
-                self.params_parser.DEAD = True
-                self.params_parser.IS_BALL_IN_FRAME = False
+        if distance <= self.config.customization.BALL_RADIUS:
+            ball_score = self.config.game_params.COLOR_TO_SCORE_2[self.config.game_params.ball_color]
+            if ball_score == 'dead' and self.config.game_params.level >= 4:
+                self.config.game_params.DEAD = True
+                self._write_stats(ball_score, self.config.game_params.game_time)
+                self.config.game_params.IS_BALL_IN_FRAME = False
                 return True
             
-            if ball_score == '2X' and self.level >= 2:
-                self.params_parser.point_multiplier = 2
-                self.params_parser.point_multiplier_time = time.time()
-                self.params_parser.multipliers_is_run = True
+            if ball_score == '2X' and self.config.game_params.level >= 2:
+                self.config.game_params.point_multiplier = 2
+                self.config.game_params.point_multiplier_time = time.time()
+                self.config.game_params.multipliers_is_run = True
                 
-            if ball_score == '3X' and self.level >= 2:
-                self.params_parser.point_multiplier = 3
-                self.params_parser.point_multiplier_time = time.time()
-                self.params_parser.multipliers_is_run = True
+            if ball_score == '3X' and self.config.game_params.level >= 2:
+                self.config.game_params.point_multiplier = 3
+                self.config.game_params.point_multiplier_time = time.time()
+                self.config.game_params.multipliers_is_run = True
                 
-            self.balls_popped += 1
-            self.params_parser.IS_BALL_IN_FRAME = False
+            self.config.game_params.balls_popped += 1
+            self.config.game_params.IS_BALL_IN_FRAME = False
             self.logger.record_log(message=f'Popping the balloon. Score: +{ball_score}', log_type='info')
-            self._write_stats(ball_score, self.params_parser.game_time)
+            self._write_stats(ball_score, self.config.game_params.game_time)
             self.math_utils.get_combo()
             if isinstance(ball_score, str):
                 numeric_score = 0
             else:
                 numeric_score = ball_score
-            points = (numeric_score + self.params_parser.combo / 10) * self.params_parser.point_multiplier
-            score = self.score + np.ceil(points * 10) / 10
-            total_score =  self.total_score + np.ceil(points * 10) / 10
-            self.params_parser.score = score
-            self.params_parser.total_score = total_score
+            points = (numeric_score + self.config.game_params.combo / 10) * self.config.game_params.point_multiplier
+            self.config.game_params.score = self.config.game_params.score + np.ceil(points * 10) / 10
+            self.config.game_params.total_score =  self.config.game_params.total_score + np.ceil(points * 10) / 10
             if self.update_level():
                 self.music_manager.play_level_music()
             else:
                 self.music_manager.play_ball_music()
-            self.params_parser.ball_position = None
+            self.config.game_params.ball_position = None
             self.logger.record_log(message='I am entering data for plotting', log_type='info')
             return True
         return False
@@ -167,18 +145,18 @@ class GameUpdater():
         Returns:
             None: writes certain data into lists and dictionaries
         """
-        self.params_parser.data_graphic_pop.append({
+        self.config.game_params.data_graphic_pop.append({
             'timestamp': round(game_time),
-            'total_score': self.total_score,
-            'level': self.level
+            'total_score': self.config.game_params.total_score,
+            'level': self.config.game_params.level
         })
-        self.params_parser.popped_colors.append({
-            'ball_color': self.params_parser.COLOR_TO_NAME_COLOR[self.params_parser.ball_color],
+        self.config.game_params.popped_colors.append({
+            'ball_color': self.config.game_params.COLOR_TO_NAME_COLOR[self.config.game_params.ball_color],
             'points_per_ball': ball_score,
             'timestamp': round(game_time),
-            'ball_x': self.params_parser.ball_position[0],
-            'ball_y': self.params_parser.ball_position[1],
-            'combo': self.params_parser.combo
+            'ball_x': self.config.game_params.ball_position[0],
+            'ball_y': self.config.game_params.ball_position[1],
+            'combo': self.config.game_params.combo
         })
         return None
         
@@ -186,17 +164,17 @@ class GameBallMaker():
     """
         Class for generating balls in singleplayer and multiplayer modes
     """
-    def __init__(self):
+    def __init__(self, config, logger):
+        """Creates class objects and initializes the NumPy engine
+            
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
+            logger (Any): game logger
         """
-            Creates class objects and initializes the NumPy engine
-        """
-        self.engine_utils = EngineUtils()
-        self.customization_parser = CustomizationGame()
-        self.system_parser = SystemGameCustomization()
-        self.params_parser = GameParams()
-        self.logger = CreateGameLogger()
+        self.config = config
+        self.logger = logger
         
-        self.engine = self.engine_utils.engine
+        self.engine = self.config.game_params.engine
     
     def get_ball(self, bbox_face: tuple[int, int, int, int], frame_shape: tuple[int, int, int]) -> None:
         """We get the position and color for the new ball
@@ -209,28 +187,28 @@ class GameBallMaker():
             None: updates the required data in the dataclass
         """
         current_time = time.time()
-        if self.params_parser.level > 3:
-            self.params_parser.IS_BALL_IN_FRAME = False
+        if self.config.game_params.level > 3:
+            self.config.game_params.IS_BALL_IN_FRAME = False
         
-        if not self.params_parser.IS_BALL_IN_FRAME and current_time - self.params_parser.spawn_time > self.params_parser.new_cooldown:
+        if not self.config.game_params.IS_BALL_IN_FRAME and current_time - self.config.game_params.spawn_time > self.config.game_params.new_cooldown:
             self.logger.record_log(message='Generating the position of the new ball', log_type='info')
             frame_height, frame_width = frame_shape[:2]
             
             x_face, y_face, width_face, height_face = bbox_face
             
-            for _ in range(self.system_parser.GENERATION_ATTEMPS):  
-                ball_x = self.engine.integers(self.customization_parser.BALL_RADIUS, frame_width - self.customization_parser.BALL_RADIUS)
-                ball_y = self.engine.integers(self.customization_parser.BALL_RADIUS, frame_height - self.customization_parser.BALL_RADIUS)
+            for _ in range(self.config.system.GENERATION_ATTEMPS):  
+                ball_x = self.engine.integers(self.config.customization.BALL_RADIUS, frame_width - self.config.customization.BALL_RADIUS)
+                ball_y = self.engine.integers(self.config.customization.BALL_RADIUS, frame_height - self.config.customization.BALL_RADIUS)
 
                 closest_x = np.clip(ball_x, x_face, x_face + width_face)
                 closest_y = np.clip(ball_y, y_face, y_face + height_face)
                 distance = np.sqrt((ball_x - closest_x)**2 + (ball_y - closest_y)**2)
 
-                if distance > self.customization_parser.BALL_RADIUS + 10:
-                    self.params_parser.ball_position = (ball_x, ball_y)
+                if distance > self.config.customization.BALL_RADIUS + 10:
+                    self.config.game_params.ball_position = (ball_x, ball_y)
                     self._get_valuable_ball_color()                                                
-                    self.params_parser.spawn_time = current_time
-                    self.params_parser.IS_BALL_IN_FRAME = True
+                    self.config.game_params.spawn_time = current_time
+                    self.config.game_params.IS_BALL_IN_FRAME = True
         
         return None
     
@@ -243,21 +221,21 @@ class GameBallMaker():
         Returns:
             bool: returns True if the ball was found and False if it was not found.
         """
-        if self.params_parser.level > 3:
-            self.params_parser.IS_BALL_IN_FRAME = False
+        if self.config.game_params.level > 3:
+            self.config.game_params.IS_BALL_IN_FRAME = False
         
-        if self.params_parser.IS_BALL_IN_FRAME:
+        if self.config.game_params.IS_BALL_IN_FRAME:
             return False
 
         current_time = time.time()
-        if current_time - self.params_parser.spawn_time <= self.params_parser.new_cooldown:
+        if current_time - self.config.game_params.spawn_time <= self.config.game_params.new_cooldown:
             return False
 
-        faces = self.params_parser.multiplayer_faces
+        faces = self.config.game_params.multiplayer_faces
         if not faces:
             return False
 
-        for attempt in range(self.system_parser.GENERATION_ATTEMPS):
+        for attempt in range(self.config.system.GENERATION_ATTEMPS):
             candidates = []
             for face in faces:
                 cand = self._generate_ball_candidate(face, frame_shape)
@@ -274,14 +252,14 @@ class GameBallMaker():
                         closest_x = np.clip(bx, x, x + w)
                         closest_y = np.clip(by, y, y + h)
                         dist = np.hypot(bx - closest_x, by - closest_y)
-                        if dist <= self.customization_parser.BALL_RADIUS:
+                        if dist <= self.config.customization.BALL_RADIUS:
                             safe = False
                             break
                     if safe:
-                        self.params_parser.ball_position = (bx, by)
+                        self.config.game_params.ball_position = (bx, by)
                         self._get_valuable_ball_color()
-                        self.params_parser.spawn_time = current_time
-                        self.params_parser.IS_BALL_IN_FRAME = True
+                        self.config.game_params.spawn_time = current_time
+                        self.config.game_params.IS_BALL_IN_FRAME = True
                         self.logger.record_log(message=f"Safe ball found at {bx}, {by} on attempt {attempt}", log_type='info')
                         return True
 
@@ -302,15 +280,15 @@ class GameBallMaker():
         x_f, y_f = avoid_face['x'], avoid_face['y']
         w_f, h_f = avoid_face['width'], avoid_face['height']
 
-        for _ in range(self.system_parser.GENERATION_ATTEMPS):
-            bx = self.engine.integers(self.customization_parser.BALL_RADIUS, w - self.customization_parser.BALL_RADIUS)
-            by = self.engine.integers(self.customization_parser.BALL_RADIUS, h - self.customization_parser.BALL_RADIUS)
+        for _ in range(self.config.system.GENERATION_ATTEMPS):
+            bx = self.engine.integers(self.config.customization.BALL_RADIUS, w - self.config.customization.BALL_RADIUS)
+            by = self.engine.integers(self.config.customization.BALL_RADIUS, h - self.config.customization.BALL_RADIUS)
 
             closest_x = np.clip(bx, x_f, x_f + w_f)
             closest_y = np.clip(by, y_f, y_f + h_f)
             dist = np.hypot(bx - closest_x, by - closest_y)
 
-            if dist > self.customization_parser.BALL_RADIUS + 10:
+            if dist > self.config.customization.BALL_RADIUS + 10:
                 return (bx, by)
         return None
     
@@ -324,22 +302,22 @@ class GameBallMaker():
             None: writes down the correct color of the ball
         """
         try:
-            ball_color = tuple(self.engine.choice(self.params_parser.BALL_COLORS, p=self.customization_parser.WEIGHTS).tolist())
-            ball_name_color = self.params_parser.COLOR_TO_NAME_COLOR[ball_color]
-            if self.params_parser.level < 2:
+            ball_color = tuple(self.engine.choice(self.config.game_params.BALL_COLORS, p=self.config.customization.WEIGHTS).tolist())
+            ball_name_color = self.config.game_params.COLOR_TO_NAME_COLOR[ball_color]
+            if self.config.game_params.level < 2:
                 while ball_name_color in ('black', 'cyan', 'pink'):
-                    ball_color = tuple(self.engine.choice(self.params_parser.BALL_COLORS, p=self.customization_parser.WEIGHTS).tolist())
-                    ball_name_color = self.params_parser.COLOR_TO_NAME_COLOR[ball_color]
-            if self.params_parser.level < 4:
+                    ball_color = tuple(self.engine.choice(self.config.game_params.BALL_COLORS, p=self.config.customization.WEIGHTS).tolist())
+                    ball_name_color = self.config.game_params.COLOR_TO_NAME_COLOR[ball_color]
+            if self.config.game_params.level < 4:
                 while ball_name_color == 'black':
-                    ball_color = tuple(self.engine.choice(self.params_parser.BALL_COLORS, p=self.customization_parser.WEIGHTS).tolist())
-                    ball_name_color = self.params_parser.COLOR_TO_NAME_COLOR[ball_color]
-            if self.params_parser.multipliers_is_run and (ball_color == 'cyan' or ball_color == 'pink') and self.params_parser.level >= 2:
-                while ball_name_color == 'cyan' or ball_color == 'pink':
-                    ball_color = tuple(self.engine.choice(self.params_parser.BALL_COLORS, p=self.customization_parser.WEIGHTS).tolist())
-                    ball_name_color = self.params_parser.COLOR_TO_NAME_COLOR[ball_color]       
-            self.params_parser.ball_color = ball_color
+                    ball_color = tuple(self.engine.choice(self.config.game_params.BALL_COLORS, p=self.config.customization.WEIGHTS).tolist())
+                    ball_name_color = self.config.game_params.COLOR_TO_NAME_COLOR[ball_color]
+            if self.config.game_params.multipliers_is_run and (ball_name_color == 'cyan' or ball_name_color == 'pink') and self.config.game_params.level >= 2:
+                while ball_name_color == 'cyan' or ball_name_color == 'pink':
+                    ball_color = tuple(self.engine.choice(self.config.game_params.BALL_COLORS, p=self.config.customization.WEIGHTS).tolist())
+                    ball_name_color = self.config.game_params.COLOR_TO_NAME_COLOR[ball_color]       
+            self.config.game_params.ball_color = ball_color
             return None
         except Exception as e:
             self.logger.record_log(message=f'An unknown error occurred: {e}', log_type='error')
-            raise RuntimeError(f'An unknown error occurred: {e}')                  
+            raise RuntimeError(f'An unknown error occurred: {e}')

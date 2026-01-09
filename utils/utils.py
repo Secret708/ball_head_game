@@ -1,6 +1,3 @@
-from config.config import PATHS, CustomizationGame, SystemGameCustomization, GameParams, Preloading
-from utils.paths_utils import PathsModer
-
 import logging
 import cv2
 from pathlib import Path
@@ -9,22 +6,18 @@ class CreateGameLogger():
     """
         Class for working with a game logger
     """
-    def __init__(self):
+    def __init__(self, config):
+        """Initialize the necessary class objects and constants
+            
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
         """
-            Initialize the necessary class objects and constants
-        """
-        self.system_customization_parser = SystemGameCustomization()
-        self.paths_moder = PathsModer()        
-        self.path_parser = PATHS()
-        self.customization_parser = CustomizationGame()
+        self.config = config
         
-        self.GAME_MODE = self.system_customization_parser.GAME_MODE
-        self.paths_moder.get_path_mode(mode=self.GAME_MODE)
-        
-        self.LOGGER_NAME = self.customization_parser.LOGGER_NAME
-        self.PATH_TO_SAVE_LOG = self.path_parser.PATH_TO_GAME_LOG
-        self.PATH_FOR_STORING_JSON = Path(self.path_parser.PATH_TO_FOLDER_FOR_STORING_JSON)
-        self.PATH_MODE = self.path_parser.PATH_MODE
+        self.LOGGER_NAME = self.config.customization.LOGGER_NAME
+        self.PATH_TO_SAVE_LOG = self.config.paths.PATH_TO_GAME_LOG
+        self.PATH_FOR_STORING_JSON = Path(self.config.paths.PATH_TO_FOLDER_FOR_STORING_JSON)
+        self.PATH_MODE = self.config.paths.PATH_MODE
         self.game_logger = self.get_logger()
         
     def get_logger(self) -> any:
@@ -62,7 +55,7 @@ class CreateGameLogger():
         elif log_type == 'warning':
             self.game_logger.warning(message)
         elif log_type == 'critical':
-            self.game_logger.critical(message)
+            self.game_logger.critical(message, exc_info=True)
             
         return None
     
@@ -70,15 +63,17 @@ class CreateAppLogger():
     """
         Class for working with a app logger
     """
-    def __init__(self):
-        """
-            Initialize the necessary class objects and constants
-        """ 
-        self.path_parser = PATHS()
+    def __init__(self, config):
+        """Initialize the necessary class objects and constants
         
-        self.APPLOGGERNAME = self.path_parser.PATH_TO_FOLDER_FOR_STORING_APP_LOG
-        self.PATH_TO_APP_LOG = self.path_parser.PATH_TO_APP_LOG
-        self.PATH_TO_FOLDER_FOR_STORING_APP_LOG = Path(self.path_parser.PATH_TO_FOLDER_FOR_STORING_APP_LOG)
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
+        """ 
+        self.config = config
+        
+        self.APPLOGGERNAME = self.config.paths.PATH_TO_FOLDER_FOR_STORING_APP_LOG
+        self.PATH_TO_APP_LOG = self.config.paths.PATH_TO_APP_LOG
+        self.PATH_TO_FOLDER_FOR_STORING_APP_LOG = Path(self.config.paths.PATH_TO_FOLDER_FOR_STORING_APP_LOG)
         self.app_logger = self.create_app_logger()
     
     def create_app_logger(self) -> any:
@@ -116,7 +111,7 @@ class CreateAppLogger():
         elif log_type == 'warning':
             self.app_logger.warning(message)
         elif log_type == 'critical':
-            self.app_logger.critical(message)
+            self.app_logger.critical(message, exc_info=True)
             
         return None
     
@@ -124,19 +119,20 @@ class CameraUtils():
     """
         Camera setup and writer class for OpenCV
     """
-    def __init__(self):
+    def __init__(self, config, logger):
+        """Initializes paths, variables, and creates class objects
+        
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
+            logger (Any): game logger
         """
-            Initializes paths, variables, and creates class objects
-        """
-        self.logger = CreateGameLogger()
-        self.params_parser = GameParams()
-        self.system_parser = SystemGameCustomization()
-        self.preloading_params = Preloading()
-        self.paths_parser = PATHS()
+        self.config = config
+        self.logger = logger
 
+        self.FOURCC = cv2.VideoWriter_fourcc(*'mp4v')
         self.fps = 0
 
-        self.path_to_output_video = str(Path(self.paths_parser.PATH_TO_FOLDER_FOR_STORING_JSON) / self.paths_parser.PATH_MODE / self.paths_parser.PATH_TO_OUTPUT_VIDEO)
+        self.path_to_output_video = str(Path(self.config.paths.PATH_TO_FOLDER_FOR_STORING_JSON) / self.config.paths.PATH_MODE / self.config.paths.PATH_TO_OUTPUT_VIDEO)
         
     def get_camera(self) -> None:
         """Gets the camera using opencv
@@ -149,17 +145,17 @@ class CameraUtils():
             None: writes the camera to a variable and configures it
         """
         try:
-            self.params_parser.cap = cv2.VideoCapture(self.system_parser.CAMERA_INDEX)
+            self.config.game_params.cap = cv2.VideoCapture(self.config.system.CAMERA_INDEX)
             
-            if not self.preloading_params.IS_RECORD_VIDEO:
-                self.params_parser.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.system_parser.FRAME_WIDTH)
-                self.params_parser.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.system_parser.FRAME_HEIGHT)
+            if not self.config.preloading.IS_RECORD_VIDEO:
+                self.config.game_params.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.config.system.FRAME_WIDTH)
+                self.config.game_params.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.config.system.FRAME_HEIGHT)
             
-            if not self.params_parser.cap.isOpened():
+            if not self.config.game_params.cap.isOpened():
                 self.logger.record_log(message='Unable to open the camera. You may have specified an incorrect CAMERA_INDEX or the program could not find it', log_type='error')
                 raise RuntimeError('Cannot open camera')
             
-            self.fps = self.params_parser.cap.get(cv2.CAP_PROP_FPS)
+            self.fps = self.config.game_params.cap.get(cv2.CAP_PROP_FPS)
             if self.fps <= 0:
                 self.fps = 20.0
             return None
@@ -181,10 +177,10 @@ class CameraUtils():
             bool: returns True if the writer was successfully created and returns False if it failed to create
         """
         try:
-            if self.params_parser.writer is None and self.preloading_params.IS_RECORD_VIDEO:
+            if self.config.game_params.writer is None and self.config.preloading.IS_RECORD_VIDEO:
                 h, w = frame.shape[:2]
-                self.fps = self.params_parser.cap.get(cv2.CAP_PROP_FPS) or 20.0
-                self.params_parser.writer = cv2.VideoWriter(
+                self.fps = self.config.game_params.cap.get(cv2.CAP_PROP_FPS) or 20.0
+                self.config.game_params.writer = cv2.VideoWriter(
                     self.path_to_output_video,
                     self.FOURCC,
                     self.fps,

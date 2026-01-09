@@ -1,32 +1,27 @@
-from config.config import PATHS, GameParams, CustomizationGame
-from utils.utils import CreateGameLogger
-
 from pygame import mixer
+from pathlib import Path
 
 class MusicManager():
     """
         A class for working with pygame.mixer (music) in a game
     """
-    def __init__(self):
-        """
-            Initializes the necessary class objects, variables and constants
-        """
-        self.logger = CreateGameLogger()
-        self.paths_parser = PATHS()
-        self.params_parser = GameParams()
-        self.customization_parser = CustomizationGame()
+    def __init__(self, config, logger):
+        """Initializes the necessary class objects, variables and constants
         
-        self.VOLUME = self.customization_parser.VOLUME
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
+            logger (Any): game logger
+        """
+        self.config = config
+        self.logger = logger
+        
+        self.VOLUME = self.config.customization.VOLUME
         self.BOMB_VOLUME = 1
-        self.pygame_is_not_init = self.params_parser.pygame_is_not_init
         
-        self.PATH_BALL_MUSIC = self.paths_parser.PATH_TO_AUDIO_BALLON_FILE
-        self.PATH_LEVEL_MUSIC = self.paths_parser.PATH_TO_AUDIO_LEVEL_UP_FILE
-        self.PATH_BOMB = self.paths_parser.PATH_TO_AUDIO_BOOM_BOMB_FILE
-        
-        if self.pygame_is_not_init:
-            self.pygame_mixer_init()
-            self.params_parser.pygame_is_not_init = self.pygame_is_not_init
+        self.PATH_TO_FOLDER_FOR_STORING_SOUNDS = self.config.paths.PATH_TO_FOLDER_FOR_STORING_SOUNDS
+        self.PATH_BALL_MUSIC = self.config.paths.PATH_TO_AUDIO_BALLON_FILE
+        self.PATH_LEVEL_MUSIC = self.config.paths.PATH_TO_AUDIO_LEVEL_UP_FILE
+        self.PATH_BOMB = self.config.paths.PATH_TO_AUDIO_BOOM_BOMB_FILE
         
     def pygame_mixer_init(self) -> None:
         """Initializes the pygame mixer to play sounds
@@ -34,9 +29,10 @@ class MusicManager():
         Returns:
             None: initializes pygame.mixer and changes the value in the flag to True
         """
-        mixer.init()
-        self.pygame_is_not_init = False
-        self.logger.record_log(message='Pygame has been initialized', log_type='info')
+        if self.config.game_params.pygame_is_not_init:
+            mixer.init()
+            self.logger.record_log(message='Pygame has been initialized', log_type='info')
+            self.config.game_params.pygame_is_not_init = False
         return None
         
     def play_ball_music(self) -> None:
@@ -49,7 +45,7 @@ class MusicManager():
             None: music is playing 
         """
         try:
-            sound = mixer.Sound(self.PATH_BALL_MUSIC)
+            sound = mixer.Sound(Path(self.PATH_TO_FOLDER_FOR_STORING_SOUNDS) / self.PATH_BALL_MUSIC)
             sound.set_volume(self.VOLUME)
             sound.play()
             return None
@@ -67,7 +63,7 @@ class MusicManager():
             None: music is playing
         """
         try:
-            sound = mixer.Sound(self.PATH_LEVEL_MUSIC)
+            sound = mixer.Sound(Path(self.PATH_TO_FOLDER_FOR_STORING_SOUNDS) / self.PATH_LEVEL_MUSIC)
             sound.set_volume(self.VOLUME)
             sound.play()
             return None
@@ -85,7 +81,7 @@ class MusicManager():
             None: music is playing
         """
         try:
-            sound = mixer.Sound(self.PATH_BOMB)
+            sound = mixer.Sound(Path(self.PATH_TO_FOLDER_FOR_STORING_SOUNDS) / self.PATH_BOMB)
             sound.set_volume(self.BOMB_VOLUME)
             sound.play()
             return None

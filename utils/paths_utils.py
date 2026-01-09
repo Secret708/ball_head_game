@@ -1,24 +1,24 @@
-from config.config import PATHS
-from utils.utils import CreateGameLogger
-
 from pathlib import Path
 
 class PathsCreator():
     """
         Class for creating initialization paths
     """
-    def __init__(self):
-        """
-            Initialize the necessary class objects and constants
-        """
-        self.paths_parser = PATHS()
-        self.logger = CreateGameLogger()
+    def __init__(self, config, logger):
+        """Initialize the necessary class objects and constants
         
-        self.PATH_TO_FOLDER_FOR_STORING_JSON = self.paths_parser.PATH_TO_FOLDER_FOR_STORING_JSON
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
+            logger (Any): game logger
+        """        
+        self.config = config
+        self.logger = logger
+        
+        self.PATH_TO_FOLDER_FOR_STORING_JSON = self.config.paths.PATH_TO_FOLDER_FOR_STORING_JSON
         self.GAME_DATA_DIR = Path(self.PATH_TO_FOLDER_FOR_STORING_JSON)
-        self.PATH_TO_FOLDER_FOR_STORING_APP_LOG = Path(self.paths_parser.PATH_TO_FOLDER_FOR_STORING_APP_LOG)
-        self.PATHS_FOR_STORING_GAME_MODES_STATS = Path(self.PATHS_FOR_STORING_GAME_MODES_STATS)
-        self.GAME_GRAPHICS_DIR = Path(self.paths_parser.PATH_TO_FOLDER_FOR_STORING_GRAPHICS)
+        self.PATH_TO_FOLDER_FOR_STORING_APP_LOG = Path(self.config.paths.PATH_TO_FOLDER_FOR_STORING_APP_LOG)
+        self.PATHS_FOR_STORING_GAME_MODES_STATS = self.config.paths.PATHS_FOR_STORING_GAME_MODES_STATS
+        self.GAME_GRAPHICS_DIR = Path(self.config.paths.PATH_TO_FOLDER_FOR_STORING_GRAPHICS)
     
     def create_init_paths(self) -> None:
         """Сreates the necessary initialization paths
@@ -39,14 +39,16 @@ class PathsModer():
     """
         The class that defines the PATH_MODE value
     """
-    def __init__(self):
-        """
-            Initialize the necessary class objects and constants
-        """
-        self.paths_parser = PATHS()
+    def __init__(self, config):
+        """Initialize the necessary class objects and constants
         
-        self.PATH_MODE = self.paths_parser.PATH_MODE
-        self.PATHS_FOR_STORING_GAME_MODES_STATS = self.paths_parser.PATHS_FOR_STORING_GAME_MODES_STATS
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
+        """
+        self.config = config
+        
+        self.PATH_MODE = self.config.paths.PATH_MODE
+        self.PATHS_FOR_STORING_GAME_MODES_STATS = self.config.paths.PATHS_FOR_STORING_GAME_MODES_STATS
     
     def get_path_mode(self, mode: str) -> None:
         """Overrides PATH_MODE depending on GAME_MODE
@@ -59,12 +61,11 @@ class PathsModer():
         """
         if mode == 'singleplayer':
             self.PATH_MODE = self.PATHS_FOR_STORING_GAME_MODES_STATS[1]
-            self.paths_parser.PATH_MODE = self.PATH_MODE
         if mode == 'multiplayer':
             self.PATH_MODE = self.PATHS_FOR_STORING_GAME_MODES_STATS[0]
-            self.paths_parser.PATH_MODE = self.PATH_MODE
         if mode == 'time_mode':
             self.PATH_MODE = self.PATHS_FOR_STORING_GAME_MODES_STATS[2]
-            self.paths_parser.PATH_MODE = self.PATH_MODE
+        
+        self.config.paths.PATH_MODE = self.PATH_MODE
             
         return None

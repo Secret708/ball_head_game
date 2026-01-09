@@ -1,5 +1,3 @@
-from config.config import GameParams, SystemGameCustomization, CustomizationGame
-
 import mediapipe as mp
 import numpy as np
 import cv2
@@ -8,24 +6,20 @@ class MediapipeManager():
     """
         Manages real-time face detection using MediaPipe
     """
-    def __init__(self):
-        """
-            Initialized mediapipe surfaces and object classes
-        """
-        self.params_parser = GameParams()
-        self.system_parser = SystemGameCustomization()
-        self.customization_parser = CustomizationGame()
+    def __init__(self, config, logger):
+        """Initialized mediapipe surfaces and object classes
         
-        self.IS_MULTIPLAYER = self.params_parser.IS_MULTIPLAYER
-        self.TRACKING_RANGE = self.system_parser.TRACKING_RANGE
-        self.MIN_DETECTION_CONFIDENCE = self.system_parser.MIN_DETECTION_CONFIDENCE        
-        self.MAX_FACES_IN_MULTIPLAYER = self.system_parser.MAX_FACES_IN_MULTIPLAYER
-        
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
+            logger (Any): game logger
+        """
+        self.config = config        
+        self.logger = logger
         
         self.face = mp.solutions.face_detection
         self.face_detection = self.face.FaceDetection(
-            model_selection=self.TRACKING_RANGE,
-            min_detection_confidence=self.MIN_DETECTION_CONFIDENCE
+            model_selection=self.config.system.TRACKING_RANGE,
+            min_detection_confidence=self.config.system.MIN_DETECTION_CONFIDENCE
         )
         self.players_faces = []
         
@@ -45,8 +39,8 @@ class MediapipeManager():
             
             if results.detections:
                 detections = results.detections[:1]
-                if self.IS_MULTIPLAYER:
-                    detections = results.detections[:self.MAX_FACES_IN_MULTIPLAYER]
+                if self.config.game_params.IS_MULTIPLAYER:
+                    detections = results.detections[:self.config.system.MAX_FACES_IN_MULTIPLAYER]
                 for detection in detections:
                     bbox = detection.location_data.relative_bounding_box
                     h, w, _ = image_bgr.shape
@@ -55,15 +49,15 @@ class MediapipeManager():
                     width = int(bbox.width * w)
                     height = int(bbox.height * h)
                 
-                    margin_x = int(width * self.customization_parser.HITBOX_PERCENTAGES)
-                    margin_y = int(height * self.customization_parser.HITBOX_PERCENTAGES)
+                    margin_x = int(width * self.config.customization.HITBOX_PERCENTAGES)
+                    margin_y = int(height * self.config.customization.HITBOX_PERCENTAGES)
                 
                     x = x + margin_x
                     y = y + margin_y
                     width = width - 2 * margin_x
                     height = height - 2 * margin_y
-                    self.params_parser.bbox = (x, y, width, height)
-                    if self.IS_MULTIPLAYER:
+                    self.config.game_params.bbox = (x, y, width, height)
+                    if self.config.game_params.IS_MULTIPLAYER:
                         self.players_faces.append({
                             'x': x,
                             'y': y,
@@ -77,5 +71,6 @@ class MediapipeManager():
             return None
         
         finally:
-            if self.IS_MULTIPLAYER:
-                self.params_parser.multiplayer_faces = self.players_faces
+            if self.config.game_params.IS_MULTIPLAYER:
+                self.config.game_params.multiplayer_faces = self.players_faces
+                self.players_faces = []

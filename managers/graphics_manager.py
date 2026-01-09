@@ -1,5 +1,4 @@
-from config.config import PATHS, SystemGameCustomization, PopColor, DataGraphicPop
-from utils.utils import CreateGameLogger
+from config.config import PopColor, DataGraphicPop
 
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -12,40 +11,42 @@ class GraphicsCreator():
     """
         A class for creating graphs using a wide variety of data
     """
-    def __init__(self):
-        """
-        Initializes the GraphicsCreator by setting up paths, configurations, and constants
-        used for saving various types of game analytics visualizations
-        """
-        self.logger = CreateGameLogger()
-        self.paths_parser = PATHS()
-        self.game_cutomization_parser = SystemGameCustomization()
+    def __init__(self, config, logger):
+        """Initializes the GraphicsCreator by setting up paths, configurations, and constants
+            used for saving various types of game analytics visualizations
         
-        self.GAME_GRAPHICS_DIR = Path(self.paths_parser.PATH_TO_FOLDER_FOR_STORING_GRAPHICS)
-        self.PATH_MODE = self.paths_parser.PATH_MODE
-        self.PATH_TO_SAVE_POP_GRAPHIC = self.paths_parser.PATH_TO_SAVE_POP_GRAPHIC
-        self.PATH_TO_SAVE_LEVEL_GRAPHIC = self.paths_parser.PATH_TO_SAVE_LEVEL_GRAPHIC
-        self.PATH_TO_SAVE_COLUMNAR_BALLS_GRAPHIC = self.paths_parser.PATH_TO_SAVE_COLUMNAR_BALLS_GRAPHIC
-        self.PATH_TO_SAVE_SPECIAL_COLUMNAR_BALLS_GRAPHIC = self.paths_parser.PATH_TO_SAVE_SPECIAL_COLUMNAR_BALLS_GRAPHIC
-        self.PATH_TO_SAVE_HEATMAP = self.paths_parser.PATH_TO_SAVE_HEATMAP
-        self.PATH_TO_SAVE_COLUNMAR_COLOR_SCORES_GRAPHIC = self.paths_parser.PATH_TO_SAVE_COLUNMAR_COLOR_SCORES_GRAPHIC
-        self.PATH_TO_SAVE_POP_INTERVALS = self.paths_parser.PATH_TO_SAVE_POP_INTERVALS
-        self.PATH_TO_SAVE_COMBO_HISTORY = self.paths_parser.PATH_TO_SAVE_COMBO_HISTORY
+        Args:
+            config (Any): a class that stores objects of other classes for accessing them
+            logger (Any): game logger
+        """
+        self.config = config
+        self.logger = logger
+        
+        self.GAME_GRAPHICS_DIR = Path(self.config.paths.PATH_TO_FOLDER_FOR_STORING_GRAPHICS)
+        self.PATH_MODE = self.config.paths.PATH_MODE
+        self.PATH_TO_SAVE_POP_GRAPHIC = self.config.paths.PATH_TO_SAVE_POP_GRAPHIC
+        self.PATH_TO_SAVE_LEVEL_GRAPHIC = self.config.paths.PATH_TO_SAVE_LEVEL_GRAPHIC
+        self.PATH_TO_SAVE_COLUMNAR_BALLS_GRAPHIC = self.config.paths.PATH_TO_SAVE_COLUMNAR_BALLS_GRAPHIC
+        self.PATH_TO_SAVE_SPECIAL_COLUMNAR_BALLS_GRAPHIC = self.config.paths.PATH_TO_SAVE_SPECIAL_COLUMNAR_BALLS_GRAPHIC
+        self.PATH_TO_SAVE_HEATMAP = self.config.paths.PATH_TO_SAVE_HEATMAP
+        self.PATH_TO_SAVE_COLUMNAR_COLOR_SCORES_GRAPHIC = self.config.paths.PATH_TO_SAVE_COLUMNAR_COLOR_SCORES_GRAPHIC
+        self.PATH_TO_SAVE_POP_INTERVALS = self.config.paths.PATH_TO_SAVE_POP_INTERVALS
+        self.PATH_TO_SAVE_COMBO_HISTORY = self.config.paths.PATH_TO_SAVE_COMBO_HISTORY
         
         self.pop_graphic_path = str(self.GAME_GRAPHICS_DIR / self.PATH_MODE / self.PATH_TO_SAVE_POP_GRAPHIC)
         self.level_graphic_path = str(self.GAME_GRAPHICS_DIR / self.PATH_MODE / self.PATH_TO_SAVE_LEVEL_GRAPHIC)
         self.columnar_balls_path = str(self.GAME_GRAPHICS_DIR / self.PATH_MODE / self.PATH_TO_SAVE_COLUMNAR_BALLS_GRAPHIC)
         self.special_columnar_balls_path = str(self.GAME_GRAPHICS_DIR / self.PATH_MODE / self.PATH_TO_SAVE_SPECIAL_COLUMNAR_BALLS_GRAPHIC)
         self.heatmap_graphic_path = str(self.GAME_GRAPHICS_DIR / self.PATH_MODE / self.PATH_TO_SAVE_HEATMAP)
-        self.columnar_scores_path = str(self.GAME_GRAPHICS_DIR / self.PATH_MODE / self.PATH_TO_SAVE_COLUNMAR_COLOR_SCORES_GRAPHIC)
+        self.columnar_scores_path = str(self.GAME_GRAPHICS_DIR / self.PATH_MODE / self.PATH_TO_SAVE_COLUMNAR_COLOR_SCORES_GRAPHIC)
         self.pop_intervals_path = str(self.GAME_GRAPHICS_DIR / self.PATH_MODE / self.PATH_TO_SAVE_POP_INTERVALS)
         self.combo_history_path = str(self.GAME_GRAPHICS_DIR / self.PATH_MODE / self.PATH_TO_SAVE_COMBO_HISTORY)
         
         self.FIGSIZE = (10, 6)
         self.ALPHA = 0.7
         self.LINESTYLE = '--'
-        self.FRAME_WIDTH = self.game_cutomization_parser.FRAME_WIDTH
-        self.FRAME_HEIGHT = self.game_cutomization_parser.FRAME_HEIGHT
+        self.FRAME_WIDTH = self.config.system.FRAME_WIDTH
+        self.FRAME_HEIGHT = self.config.system.FRAME_HEIGHT
         
     def heatmap_graphic(self, popped_colors: list[PopColor]) -> None:
         """Creates a heatmap based on the locations of popped balls
@@ -418,5 +419,5 @@ class GraphicsCreator():
         plt.savefig(self.combo_history_path)
         plt.close()
         
-        self.logger.record_log(message=f'The combo history is saved to a file: {self.combo_history_path}')
+        self.logger.record_log(message=f'The combo history is saved to a file: {self.combo_history_path}', log_type='info')
         return None
