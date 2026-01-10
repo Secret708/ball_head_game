@@ -1,7 +1,7 @@
 from core.main_manager import GameBallMaker, GameUpdater
 from core.mediapipe_manager import MediapipeManager
 
-from managers.valudate_manager import GameParamsValidator
+from managers.validate_manager import GameParamsValidator
 from managers.music_manager import MusicManager
 from managers.json_manager import JsonLoader
 from managers.constant_manager import ConstantsLoader
