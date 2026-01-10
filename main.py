@@ -80,7 +80,7 @@ class BallHeadGame():
         self.COLOR = (0, 255, 0)
         
     def run_game_cycle(self) -> None:
-        """_summary_
+        """Starts the main game loop
 
         Raises:
             RuntimeError: unknown errors
