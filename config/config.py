@@ -369,10 +369,10 @@ class GameParams:
         
 @dataclass    
 class GameConfig:
-    paths: PATHS = PATHS()
-    customization: CustomizationGame = CustomizationGame()
-    system: SystemGameCustomization = SystemGameCustomization()
-    preloading: Preloading = Preloading()
-    game_params: GameParams = GameParams()
+    paths: PATHS = field(default_factory=PATHS)
+    customization: CustomizationGame = field(default_factory=CustomizationGame)
+    system: SystemGameCustomization = field(default_factory=SystemGameCustomization)
+    preloading: Preloading = field(default_factory=Preloading)
+    game_params: GameParams = field(default_factory=GameParams)
     
 config = GameConfig()
