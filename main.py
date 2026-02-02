@@ -29,11 +29,11 @@ class BallHeadGame():
                 
         self.paths_moder = PathsModer(self.config)
         self.paths_moder.get_path_mode(mode=self.config.system.GAME_MODE)
-    
-        self.logger = CreateGameLogger(self.config)
-        
+
         self.paths_creator = PathsCreator(self.config, self.logger)
         self.paths_creator.create_init_paths()
+        
+        self.logger = CreateGameLogger(self.config)
         
         if self.config.preloading.IS_LOAD_CONSTANTS:
             self.constant_loader = ConstantsLoader(self.config, self.logger)
